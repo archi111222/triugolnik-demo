@@ -4,15 +4,24 @@
 <link rel="preload" as="image" type="image/webp" href="https://static.tildacdn.com/tila6334-3230-4361-b137-613163646435/s_p19149640.webp" media="(max-width:760px)">
 <style>html{background:#0D0E13;touch-action:pan-x pan-y}body{margin:0;background:#0F1C17}body .t-records{opacity:1}</style>
 <script>
-/* сенсорный экран: высоту окна меряем один раз. Адресная строка и панель Телеграма ничего не сдвигают */
-(function(){if(!matchMedia('(pointer:coarse)').matches)return;var r=document.documentElement,w=0,sv=0;
-function probe(u){var d=document.createElement('div');d.style.cssText='position:absolute;visibility:hidden;width:0;height:100vh;height:100'+u;r.appendChild(d);var h=d.offsetHeight;r.removeChild(d);return h||innerHeight}
-function set(){w=innerWidth;sv=probe('svh');var l=probe('lvh'),a=screen.width,b=screen.height,t=innerHeight>w?Math.max(a,b):Math.min(a,b);l=Math.max(l,sv,Math.min(t,sv+200));r.style.setProperty('--sv',sv/100+'px');r.style.setProperty('--lv',l/100+'px')}
-set();addEventListener('resize',function(e){var a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName);
-if(innerWidth===w&&(typing||scrollY>120||Math.abs(probe('svh')-sv)<80)){e.stopImmediatePropagation();return}set()},true)})()
-/* увеличение щипком выключено: Safari запрет в разметке не слушает, поэтому гасим сам жест */
-;['gesturestart','gesturechange'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
-document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
+/* сенсорный экран: высоту окна меряем один раз */
+(function(){if(!matchMedia("(pointer:coarse)").matches)return
+var r=document.documentElement,w=0,sv=0
+function probe(u){var d=document.createElement("div")
+d.style.cssText="position:absolute;visibility:hidden;width:0;height:100vh;height:100"+u
+r.appendChild(d)
+var h=d.offsetHeight
+r.removeChild(d)
+return h||innerHeight}function set(){w=innerWidth
+sv=probe("svh")
+var l=probe("lvh"),a=screen.width,b=screen.height,t=innerHeight>w?Math.max(a,b):Math.min(a,b)
+l=Math.max(l,sv,Math.min(t,sv+200))
+r.style.setProperty("--sv",sv/100+"px")
+r.style.setProperty("--lv",l/100+"px")}set()
+addEventListener("resize",function(e){var a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)
+if(innerWidth===w&&(typing||scrollY>120||Math.abs(probe("svh")-sv)<80)){e.stopImmediatePropagation()
+return}set()},true)})();["gesturestart","gesturechange"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})})
+document.addEventListener("touchmove",function(e){if(e.touches.length>1)e.preventDefault()},{passive:false})
 </script>
 <script>
 /* Lenis 1.1.13 — darkroom.engineering, MIT */
@@ -21,550 +30,686 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preven
 </script>
 <script>
 document.addEventListener('DOMContentLoaded',function(){if(document.querySelector('#allrecords[data-tilda-mode="edit"]'))return;
-/* плавная прокрутка колесом: только компьютер. Пока открыто окно, страница стоит */
-(function () {
-  if (window.lenis || typeof Lenis === 'undefined' || matchMedia('(pointer:coarse)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var L = window.lenis = new Lenis({ lerp: .075, wheelMultiplier: .9, smoothWheel: true, prevent: function (n) { return !!(n.closest && n.closest('[data-lenis-prevent]')); } });
-  requestAnimationFrame(function f(t) { L.raf(t); requestAnimationFrame(f); });
-  new MutationObserver(function () { if (document.body.classList.contains('gt-lock')) L.stop(); else L.start(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-})();
+(function(){if(window.lenis||typeof Lenis==="undefined"||matchMedia("(pointer:coarse)").matches||matchMedia("(prefers-reduced-motion: reduce)").matches)return
+var L=window.lenis=new Lenis({lerp:.075,wheelMultiplier:.9,smoothWheel:true,prevent:function(n){return!!(n.closest&&n.closest("[data-lenis-prevent]"))}})
+requestAnimationFrame(function f(t){L.raf(t)
+requestAnimationFrame(f)})
+new MutationObserver(function(){if(document.body.classList.contains("gt-lock"))L.stop()
+else L.start()}).observe(document.body,{attributes:true,attributeFilter:["class"]})})()
 });
 </script>
 <script>
-/* Золотой треугольник — поведение деталей. Цепляется за data-атрибуты, не за классы оформления. */
-(function () {
-  if (window.GT) return;
-  var GT = window.GT = {}, kit = !!window.GT_KIT, doc = document, root = doc.documentElement;
-  var all = function (s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); };
-  var one = function (s, r) { return (r || doc).querySelector(s); };
-  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ---------- запуск. На Тильде блоки приходят по одному и в любом порядке: пришёл блок — GT.start(блок)
-     включает детали внутри него, каждую один раз. GT.use(где, что) добавляет новую деталь ---------- */
-  var uses = [];
-  function wake(scope, u) {
-    var l = all(u.sel, scope); if (scope.matches && scope.matches(u.sel)) l.unshift(scope);
-    l.forEach(function (e) { if (u.on.has(e)) return; u.on.add(e); try { u.fn(e); } catch (x) { console.error(x); } });
-  }
-  GT.use = function (sel, fn) { var u = { sel: sel, fn: fn, on: new WeakSet() }; uses.push(u); if (GT.ready) wake(doc, u); };
-  GT.start = function (scope) { uses.forEach(function (u) { wake(scope || doc, u); }); };
-
-  /* ---------- даты: ближайшие субботы сезона ---------- */
-  var MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-  var SEASON = [new Date(2026, 8, 26), new Date(2027, 4, 1)], DAYS = 7;
-  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
-  var iso = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
-  var day = function (v) { v = v.split('-'); return new Date(+v[0], v[1] - 1, +v[2]); }, WEEK = { 4: 'четверг', 6: 'суббота' };
-  /* dow — день недели заезда (6 — суббота), since — не раньше этой даты */
-  GT.dates = function (count, dow, since) {
-    var d = new Date(), out = []; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 1);
-    if (d < SEASON[0]) d = new Date(SEASON[0]); if (since && d < day(since)) d = day(since);
-    for (; d <= SEASON[1] && out.length < count; d.setDate(d.getDate() + 1)) if (d.getDay() === (dow || 6)) out.push(new Date(d));
-    return out;
-  };
-  GT.range = function (d, days) { var e = new Date(d); e.setDate(e.getDate() + (days || DAYS) - 1); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + ' — ' + pad(e.getDate()) + '.' + pad(e.getMonth() + 1); };
-  function fillDate(e) {
-    var ds = GT.dates(9); if (!ds.length) return;
-    if (e.matches('select')) options(e, ds, 6); else e.textContent = e.hasAttribute('data-range') ? GT.range(ds[0]) : ds[0].getDate() + '\u00a0' + MON[ds[0].getMonth()];
-  }
-  /* в заявку уходит текст, как его видит человек. Для счёта дата лежит в data-d */
-  function options(s, ds, dow) { s.innerHTML = ds.map(function (d) { return '<option data-d="' + iso(d) + '">' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() + ', ' + WEEK[dow] + '</option>'; }).join('') + '<option>Другая дата или пока не знаю</option>'; }
-  /* блок с датами: плитки и карточка справа */
-  function dateBlock(q) {
-    var ds = GT.dates(9), box = one('[data-date-picks]', q), b = one('[data-book]', q); if (!ds.length) return;
-    box.innerHTML = ds.slice(0, 8).map(function (d, i) { return '<button class="gt-pick" type="button" data-date="' + iso(d) + '" aria-pressed="' + !i + '"><b>' + d.getDate() + '</b><small>' + MON[d.getMonth()] + '</small></button>'; }).join('') + '<button class="gt-pick gt-pick--other" type="button" data-date-other aria-haspopup="dialog"><b>Другая</b><small>дата</small></button>';
-    function set(p) {
-      var d = day(p.getAttribute('data-date'));
-      all('.gt-pick', box).forEach(function (x) { x.setAttribute('aria-pressed', String(x === p)); });
-      one('[data-range]', q).textContent = GT.range(d); one('span', b).textContent = 'Забронировать на\u00a0' + d.getDate() + '\u00a0' + MON[d.getMonth()]; b.setAttribute('data-book', iso(d));
-    }
-    box.addEventListener('click', function (e) { var p = e.target.closest('.gt-pick'); if (!p) return; if (p.hasAttribute('data-date-other')) GT.book(null); else set(p); }); set(box.firstElementChild);
-  }
-  /* ---------- окно программы: фото, даты, бронирование ---------- */
-  var prog = function (id) { return doc.getElementById('pop-prog-' + id); }, at0 = function (p, k) { return p.getAttribute('data-' + k); };
-  function program(p) {
-    var ds = GT.dates(9, +at0(p, 'p-dow'), at0(p, 'p-since')), box = one('[data-prog-dates]', p), b = one('[data-prog-date]', p), l = one('[data-prog-date-t]', p);
-    function set(x, mine) {
-      all('.gt-pick', box).forEach(function (y) { y.setAttribute('aria-pressed', String(y === x)); }); p.gtDate = x.getAttribute('data-date'); var d = day(p.gtDate);
-      b.textContent = d.getDate() + '\u00a0' + MON[d.getMonth()]; l.textContent = mine ? 'ваш заезд' : 'ближайший заезд';
-    }
-    if (ds.length) {
-      box.innerHTML = ds.map(function (d) { return '<button class="gt-pick" type="button" data-date="' + iso(d) + '"><b>' + d.getDate() + '</b><small>' + MON[d.getMonth()] + '</small></button>'; }).join('');
-      box.addEventListener('click', function (e) { var x = e.target.closest('.gt-pick'); if (x) set(x, true); }); set(box.firstElementChild);
-    }
-    var s = one('[data-shots]', p), f = all('[data-shot]', s), n = one('[data-shot-n]', s), i = 0, x0 = null;
-    p.gtShot = function (k) {   /* следующее фото загружаем заранее, остальные — когда до них дошли */
-      i = (k + f.length) % f.length; f[i].hidden = f[(i + 1) % f.length].hidden = false;
-      f.forEach(function (x, j) { x.classList.toggle('is-on', j === i); x.setAttribute('aria-hidden', String(j !== i)); }); n.textContent = (i + 1) + ' / ' + f.length;
-    };
-    p.gtDay = function (n) { for (var k = 0; k < f.length; k++) if (at0(f[k], 'day') === n) return p.gtShot(k); };
-    s.addEventListener('click', function (e) { var a = e.target.closest('[data-shot-go]'); if (a) p.gtShot(i + +at0(a, 'shot-go')); });
-    s.addEventListener('pointerdown', function (e) { x0 = e.target.closest('button') ? null : e.clientX; });
-    s.addEventListener('pointerup', function (e) { if (x0 === null) return; var d = e.clientX - x0; x0 = null; if (Math.abs(d) > 40) p.gtShot(i + (d < 0 ? 1 : -1)); });
-    s.addEventListener('dragstart', function (e) { e.preventDefault(); });
-    p.gtReset = function () { all('[role="tablist"]', p).forEach(function (t) { tab(t.firstElementChild); }); one('[data-scroll]', p).scrollTop = 0; p.gtShot(0); };
-  }
-  /* бронирование: без программы — основная, из окна программы — она же с её ценой и датами */
-  GT.book = function (v, id) {
-    var p = prog(id || 'classic'), w = doc.getElementById('pop-book'), s = w && one('select[data-dates]', w), put = function (k, t) { one('[data-book-' + k + ']', w).textContent = t; }; if (!w) return;
-    if (p) {
-      var im = one('[data-book-img]', w), src = at0(p, 'p-img'); put('len', at0(p, 'p-len')); put('price', at0(p, 'p-price')); put('route', at0(p, 'p-route')); put('name', at0(p, 'p-name')); one('[data-book-name]', w).hidden = !id || id === 'classic';
-      if (im.getAttribute('src') !== src) { im.src = src; im.alt = at0(p, 'p-name'); }
-      options(s, GT.dates(9, +at0(p, 'p-dow'), at0(p, 'p-since')), +at0(p, 'p-dow')); w.gtDays = +at0(p, 'p-days');
-    }
-    var o = v === null ? null : v ? one('option[data-d="' + v + '"]', s) : s.options[0]; GT.open('book', p && at0(p, 'p-name')); goal('book'); s.selectedIndex = o ? o.index : s.options.length - 1; s.dispatchEvent(new Event('change', { bubbles: true }));
-  };
-  doc.addEventListener('change', function (e) {
-    var s = e.target; if (!s.matches || !s.matches('#pop-book select[data-dates]')) return;
-    var d = s.options[s.selectedIndex].getAttribute('data-d'); one('#pop-book [data-range]').textContent = !d ? 'Дату подберём' : GT.range(day(d), doc.getElementById('pop-book').gtDays);
-  });
-
-  /* ---------- окна ---------- */
-  var back = null, trail = [];   /* trail — окна, к которым вернёмся: форма под документом, программа под заявкой */
-  var lock = function () { doc.body.classList.toggle('gt-lock', !!one('[data-pop]:not([hidden]),[data-menu-panel]:not([hidden])')); root.style.overflow = doc.body.classList.contains('gt-lock') ? 'hidden' : ''; };
-  var pane = function (p) { return one('[data-scroll]', p) || one('[role="dialog"]', p); };
-  GT.open = function (name, about) {
-    var p = doc.getElementById('pop-' + name), was = one('[data-pop]:not([hidden])'); if (!p || p === was) return;
-    if (!was) { back = doc.activeElement; trail = []; }
-    else {
-      was.gtY = pane(was).scrollTop; was.hidden = true;
-      if (/^(doc|policy)$/.test(name) || (was.gtShot && /^(ask|book|photo)$/.test(name))) trail.push(was); else trail = [];
-    }
-    all('[data-prog-field]', p).forEach(function (x) { x.value = about || ''; }); all('[data-prog-about]', p).forEach(function (x) { x.textContent = about ? 'Программа «' + about + '». ' : ''; });
-    p.hidden = false; if (p.gtReset) p.gtReset(); else pane(p).scrollTop = 0; lock(); if (!kit) one('[role="dialog"]', p).focus({ preventScroll: true });
-  };
-  GT.close = function () {
-    all('[data-pop]').forEach(function (p) { p.hidden = true; });
-    var p = trail.pop(); if (p) { p.hidden = false; pane(p).scrollTop = p.gtY || 0; one('[role="dialog"]', p).focus({ preventScroll: true }); return; }
-    lock(); if (back && back.focus && !kit) back.focus({ preventScroll: true }); back = null; };
-  /* в окне Tab ходит по кругу */
-  doc.addEventListener('keydown', function (e) {
-    var p = one('[data-pop]:not([hidden])');
-    if (e.key === 'Escape') { if (p) GT.close(); else menu(false); }
-    if (e.key !== 'Tab' || !p) return;
-    var f = all('a[href],button:not([disabled]),input:not([type=hidden]),select,textarea', p).filter(function (x) { return x.offsetParent; });
-    if (!f.length) return;
-    if (e.shiftKey && (doc.activeElement === f[0] || doc.activeElement === one('[role="dialog"]', p))) { e.preventDefault(); f[f.length - 1].focus(); }
-    else if (!e.shiftKey && doc.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
-  });
-
-  /* ---------- шапка и меню ---------- */
-  function menu(on) {
-    var h = one('[data-header]'), m = one('[data-menu-panel]'); if (!h || !m || m.hidden === !on) return;
-    m.hidden = !on; h.classList.toggle('is-open', on); lock();
-    var b = one('[data-menu]', h); b.setAttribute('aria-expanded', String(on)); b.setAttribute('aria-label', on ? 'Закрыть меню' : 'Открыть меню');
-  }
-  GT.menu = menu;
-  var lastY = 0;
-  function head() {
-    var h = one('[data-header]'); if (!h) return; var y = Math.max(0, scrollY);
-    h.classList.toggle('is-stuck', y > 80); h.classList.toggle('is-top', y < 200);
-    if (Math.abs(y - lastY) > 6) { h.classList.toggle('is-away', y > lastY && y > 200); var c = one('[data-chat]'); if (c) c.classList.toggle('is-wide', y < lastY || y < 200); lastY = y; }
-  }
-  addEventListener('scroll', head, { passive: true });
-  GT.go = function (sel) {
-    var t = sel === '#top' ? doc.body : one(sel); if (!t) return; trail = []; GT.close(); menu(false);
-    var y = sel === '#top' ? 0 : t.getBoundingClientRect().top + scrollY;
-    if (window.lenis) { window.lenis.start(); window.lenis.scrollTo(y, { force: true }); } else scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' });
-  };
-
-  /* ---------- формы ---------- */
-  /* В поле сразу стоит +7. Номер другой страны узнаём сами:
-     стёрли +7 и набрали код; поставили плюс; набрали код прямо после +7 — такого кода в России нет или цифр больше десяти */
-  var ABROAD = /^(99[234568]|37\d|38\d|97\d|3[0-69]|4[0134678]|49|9[0-58]|86|82|81|84|6[0-6]|1|2|5)/;
-  GT.mask = function (v) {
-    v = v.slice(Math.max(0, v.lastIndexOf('+')));   /* вставили номер с плюсом после +7 — берём вставленный */
-    var d = v.replace(/\D/g, ''), plus = /^\s*\+/.test(v); if (!d) return plus ? '+' : '';
-    if (plus && /^7[78][3489]\d{9}$/.test(d)) d = '7' + d.slice(2);   /* набрали 8 916… после +7 */
-    if (plus && /^8[39]/.test(d)) d = '7' + d.slice(1);   /* стёрли +7 и набрали 8 916… */
-    if (plus && d.charAt(0) === '7' && (/^7([0125]\d{0,2}|37\d?|380)$/.test(d) || (d.length > 11 && ABROAD.test(d.slice(1))))) d = d.slice(1);
-    if (plus && d.charAt(0) !== '7') {
-      d = d.slice(0, 15); var c = d.charAt(0) === '1' ? 1 : /^(2|3[578]|42|50|59|6[789]|8[0578]|9[679])/.test(d) ? 3 : 2;
-      return '+' + [d.slice(0, c), d.slice(c, c + 3), d.slice(c + 3, c + 6), d.slice(c + 6)].filter(Boolean).join(' ');
-    }
-    if (plus || (d.length > 10 && /^[78]/.test(d)) || d === '7' || d === '8') d = d.slice(1);
-    d = d.slice(0, 10);
-    var r = '+7'; if (d.length) r += ' (' + d.slice(0, 3); if (d.length > 3) r += ') ' + d.slice(3, 6);
-    if (d.length > 6) r += '-' + d.slice(6, 8); if (d.length > 8) r += '-' + d.slice(8, 10); return r;
-  };
-  var nick = function (v) { return '@' + v.replace(/^\s*(https?:\/\/)?(t\.me\/|telegram\.me\/)?/i, '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 32); };
-  function typed(i) {   /* после правки в середине номера курсор остаётся на своём месте */
-    var end = i.selectionStart, left = i.value.slice(0, end).replace(/\D/g, '').length, last = end === i.value.length, v = GT.mask(i.value); if (v === i.value) return; i.value = v;
-    if (last || i.setSelectionRange === undefined) return; for (var k = 0, n = 0; k < v.length && n < left; k++) if (/\d/.test(v.charAt(k))) n++; i.setSelectionRange(k, k);
-  }
-  function problem(i) {
-    if (i.type === 'checkbox') return !i.checked;
-    var v = i.value.trim(), n = v.replace(/\D/g, '').length; if (!v) return true;
-    if (i.name === 'Ник в Telegram') return !/^@[A-Za-z][A-Za-z0-9_]{3,31}$/.test(v);
-    return i.type === 'tel' && (/^\+7/.test(v) ? n !== 11 : n < 9);
-  }
-  /* телефон или ник: одно поле, над ним две подписи */
-  function contact(f, as) {
-    var i = one('input', f), was = i.type === 'tel' ? 'tel' : 'nick', tel = as === 'tel'; if (as === was) return;
-    f['gt_' + was] = i.value; i.type = tel ? 'tel' : 'text'; i.name = tel ? 'Телефон' : 'Ник в Telegram'; i.setAttribute('aria-label', i.name); i.setAttribute('inputmode', as === 'tel' ? 'tel' : 'text'); i.setAttribute('autocomplete', tel ? 'tel' : 'off'); i.setAttribute('autocapitalize', 'off'); i.spellcheck = false;
-    i.placeholder = tel ? '' : '@username'; i.value = f['gt_' + as] || (tel ? '+7' : ''); one('em', f).textContent = tel ? 'Введите номер полностью' : 'Латинские буквы, цифры и _, от 4 знаков';
-    all('[data-contact-as]', f).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-contact-as') === as)); }); f.classList.remove('is-error'); i.removeAttribute('aria-invalid');
-  }
-  function mark(i) { var b = problem(i), f = i.closest('.gt-field,.gt-check'); f.classList.toggle('is-error', b); i.setAttribute('aria-invalid', String(b)); return b; }
-  doc.addEventListener('input', function (e) {
-    var i = e.target; if (!i.closest || !i.closest('[data-form]')) return;
-    if (i.type === 'tel') { if (e.inputType && e.inputType.indexOf('delete') === 0) { if (!i.value.replace(/\D/g, '')) i.value = '+'; } else { if (e.inputType === 'insertText' && /^[1-69]$/.test(i.value)) i.value = '+' + i.value; typed(i); } }   /* стёрли всё — плюс остаётся, дальше набирают код страны */
-    if (i.getAttribute('aria-invalid') === 'true') mark(i);
-  });
-  /* курсор встаёт после +7; пустое поле снова начинается с +7 */
-  doc.addEventListener('focusin', function (e) { var i = e.target; if (i.type === 'tel' && i.closest('[data-form]') && i.value === '+7') setTimeout(function () { try { i.setSelectionRange(2, 2); } catch (x) {} }, 0); });
-  /* номер набран до конца: пустое поле снова +7, российский номер без семёрки получает её */
-  function settle(i) {
-    var d = i.value.replace(/\D/g, '');
-    if (!d) i.value = '+7'; else if (/^9\d{9}$/.test(d)) i.value = GT.mask('+7' + d); else if (/^8[3489]\d{9}$/.test(d)) i.value = GT.mask('+7' + d.slice(1));
-  }
-  doc.addEventListener('focusout', function (e) { var i = e.target; if (i.type === 'tel' && i.closest('[data-form]')) settle(i); });
-  var SENT = {
-    quiz: ['Заявка отправлена', 'Менеджер пришлёт программы с ценами на ваши даты.'],
-    request: ['Заявка отправлена', 'Менеджер свяжется с вами, подберёт даты и пришлёт программу.'],
-    book: ['Заявка на бронь отправлена', 'Менеджер свяжется с вами и подтвердит места на выбранную дату.'],
-    agency: ['Заявка отправлена', 'Менеджер свяжется с вами и обсудит условия сотрудничества.'],
-    ask: ['Вопрос отправлен', 'Ответим в мессенджере или перезвоним.'],
-    ind: ['Запрос отправлен', 'Рассчитаем маршрут и пришлём варианты.']
-  };
-  doc.addEventListener('submit', function (e) {
-    var f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); e.stopImmediatePropagation();
-    all('input[type="tel"]', f).forEach(settle);
-    all('input[name="Ник в Telegram"]', f).forEach(function (i) { var n = nick(i.value); if (n.length > 4) i.value = n; });
-    var bad = all('[required]', f).filter(mark); if (bad.length) { bad[0].focus(); return; }
-    if (f.classList.contains('js-form-proccess')) send(f); else sent(f);   /* прототип ничего не отправляет, показывает окно сразу */
-  }, true);
-  function sent(f) {
-    var name = f.getAttribute('data-form'), m = SENT[name]; hold(f, false); f.reset(); all('[data-contact]', f).forEach(function (c) { contact(c, 'tel'); one('input', c).value = c.gt_tel = '+7'; c.gt_nick = ''; });
-    one('[data-sent-title]').textContent = m[0]; one('[data-sent-text]').textContent = m[1]; GT.open('sent'); goal('form_' + name);
-  }
-  /* на Тильде заявку отправляет её библиотека форм. Кнопку сначала берём себе: проверяем поля и только потом отдаём */
-  doc.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('.t-submit'), f = b && b.closest('[data-form]'); if (!f) return; e.preventDefault(); e.stopImmediatePropagation();
-    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-  }, true);
-  function hold(f, on) { f.gtBusy = on; f.classList.toggle('is-busy', on); clearTimeout(f.gtWait); if (on) f.gtWait = setTimeout(function () { hold(f, false); }, 30000); }
-  function send(f) {
-    if (f.gtBusy) return; hold(f, true); var b = one('[type="submit"]', f), n = 0;
-    (function go() {
-      if (window.t_forms__initBtnClick) window.t_forms__initBtnClick({ target: b, srcElement: b, preventDefault: function () {} });
-      else if (++n < 50) setTimeout(go, 100); else lost(f);
-    })();
-  }
-  function lost(f) { hold(f, false); toast('Не получилось отправить. Позвоните или напишите нам в мессенджер'); }
-  window.gtSent = function (f) { sent(f.jquery ? f[0] : f); };   /* это имя стоит в data-success-callback форм */
-
-  /* ---------- вкладки ---------- */
-  function tab(b) {
-    var sc = b.closest('[data-scroll]'), hd = sc && b.closest('[data-tabs]').querySelector('[data-prog-head]');   /* в программе новая вкладка открывается с начала */
-    if (hd) { var y = hd.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop; if (sc.scrollTop > y) sc.scrollTop = y; var l = b.parentNode; if (l.scrollWidth > l.clientWidth) l.scrollTo({ left: b.offsetLeft - l.offsetLeft - 24, behavior: calm ? 'auto' : 'smooth' }); }
-    var set = all('[role="tab"]', b.closest('[role="tablist"]')), was = set.findIndex(function (x) { return x.getAttribute('aria-selected') === 'true'; }), now = set.indexOf(b);
-    var pan = doc.getElementById(b.getAttribute('aria-controls')), box = pan && pan.parentNode, h0 = box ? box.offsetHeight : 0;
-    set.forEach(function (x) {
-      var on = x === b, p = doc.getElementById(x.getAttribute('aria-controls')); x.setAttribute('aria-selected', String(on)); if (p) p.hidden = !on;
-    });
-    if (!pan || was === now || calm) return;
-    var pic = pan.closest('.gt-photo,.gt-prog__media,.gt-extra__media'), cls = pic ? 'is-show' : 'is-turn';
-    pan.style.setProperty('--way', now > was ? 1 : -1); pan.classList.remove(cls); void pan.offsetWidth; pan.classList.add(cls);
-    clearTimeout(pan.gtTurn); pan.gtTurn = setTimeout(function () { pan.classList.remove(cls); }, 900);
-    var h1 = box.offsetHeight;   /* высота блока меняется плавно, страница под ним не прыгает */
-    if (!pic && !sc && Math.abs(h1 - h0) > 1 && box.animate) { box.style.overflow = 'clip'; box.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 450, easing: 'cubic-bezier(.22,.61,.36,1)' }).onfinish = function () { box.style.overflow = ''; }; }
-  }
-
-  /* ---------- слайдер: стрелки, мышь с инерцией, палец — обычная прокрутка ---------- */
-  function slider(s) {
-    var t = one('[data-slider-track]', s), b = all('[data-slide]', s), x0 = null, l0 = 0, moved = false, v = 0, lx = 0, lt = 0, raf = 0;
-    var step = function () { return t.children.length > 1 ? t.children[1].offsetLeft - t.children[0].offsetLeft : t.clientWidth; };
-    var bar = one('[data-slider-bar]', s), th = bar && one('i', bar), pull = false;
-    var upd = function () {
-      var m = t.scrollWidth - t.clientWidth; b[0].disabled = t.scrollLeft < 4; b[1].disabled = t.scrollLeft >= m - 4;
-      if (bar) { var w = bar.clientWidth, k = Math.max(.16, t.clientWidth / t.scrollWidth); th.style.width = w * k + 'px'; th.style.transform = 'translateX(' + (m > 0 ? t.scrollLeft / m * w * (1 - k) : 0) + 'px)'; bar.hidden = m < 4; }
-    };
-    var to = function (e) { var r = bar.getBoundingClientRect(), k = th.offsetWidth; t.scrollLeft = Math.max(0, Math.min(1, (e.clientX - r.left - k / 2) / (r.width - k))) * (t.scrollWidth - t.clientWidth); };
-    if (bar) { bar.addEventListener('pointerdown', function (e) { pull = true; cancelAnimationFrame(raf); bar.setPointerCapture(e.pointerId); to(e); }); bar.addEventListener('pointermove', function (e) { if (pull) to(e); }); bar.addEventListener('pointerup', function () { pull = false; }); bar.addEventListener('pointercancel', function () { pull = false; }); }
-    b.forEach(function (x) { x.addEventListener('click', function () {
-      var n = +x.getAttribute('data-slide'), w = step(), at = t.scrollLeft / w; cancelAnimationFrame(raf);
-      t.scrollTo({ left: (n > 0 ? Math.floor(at + .05) + 1 : Math.ceil(at - .05) - 1) * w, behavior: calm ? 'auto' : 'smooth' });
-    }); });
-    t.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
-    t.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button) return; cancelAnimationFrame(raf); x0 = lx = e.clientX; l0 = t.scrollLeft; lt = e.timeStamp; v = 0; moved = false; });
-    addEventListener('pointermove', function (e) {
-      if (x0 === null) return; if (!e.buttons) return end();
-      if (!moved && Math.abs(e.clientX - x0) < 5) return; if (!moved) { moved = true; t.classList.add('is-drag'); }
-      t.scrollLeft = l0 - (e.clientX - x0);
-      var dt = e.timeStamp - lt; if (dt > 0) { v = v * .6 + (e.clientX - lx) / dt * .4; lx = e.clientX; lt = e.timeStamp; }
-    });
-    function end(e) {
-      if (x0 === null) return; x0 = null; if (!moved) return; t.classList.remove('is-drag'); setTimeout(function () { moved = false; }, 0);
-      if (calm || (e && e.timeStamp - lt > 80)) return;
-      var pos = t.scrollLeft, last = performance.now();
-      raf = requestAnimationFrame(function go(now) { var dt = Math.min(32, now - last); last = now; pos -= v * dt; t.scrollLeft = pos; v *= Math.pow(.995, dt); if (Math.abs(v) > .02) raf = requestAnimationFrame(go); });
-    }
-    addEventListener('pointerup', end); addEventListener('pointercancel', end);
-    t.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);   /* потянули за кнопку — это не нажатие */
-    t.addEventListener('dragstart', function (e) { e.preventDefault(); });
-  }
-
-  /* ---------- вопрос раскрывается плавно ---------- */
-  function fold(d) {
-    var s = one('summary', d); if (d.gtAnim) d.gtAnim.cancel();
-    if (calm || !d.animate) { d.open = !d.open; return; }
-    var close = d.open && !d.classList.contains('is-closing'), w = d.closest('[data-program]'), h0 = d.offsetHeight; d.open = true; d.classList.toggle('is-closing', close); if (w && !close) w.gtDay(at0(d, 'day'));
-    var h1 = close ? s.offsetHeight + 2 : d.scrollHeight + 2; d.style.overflow = 'hidden';
-    d.gtAnim = d.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 420, easing: 'cubic-bezier(.22,.61,.36,1)' });
-    if (!close) d.lastElementChild.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'ease-out' });
-    d.gtAnim.onfinish = function () { d.gtAnim = null; d.style.overflow = ''; if (close) d.open = false; d.classList.remove('is-closing'); };
-  }
-
-  /* ---------- короткое сообщение внизу ---------- */
-  var toastT = 0;
-  function toast(m) { var e = one('[data-gt-toast]'); if (!e) return; e.textContent = m; e.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(function () { e.classList.remove('is-on'); }, 3200); }
-
-  /* ---------- cookie: до согласия счётчик не включаем ---------- */
-  function agreed() { try { return localStorage.getItem('gt-cookie'); } catch (e) { return null; } }
-  function cookie(v) {
-    try { localStorage.setItem('gt-cookie', v); } catch (e) {} var b = one('[data-cookie-box]'); if (b) b.hidden = true; if (one('#pop-cookie:not([hidden])')) GT.close();
-    if (v === 'all') return metrika(); if (!window.ym) return;   /* раздумали: стираем следы счётчика и открываем страницу без него */
-    doc.cookie.split(';').forEach(function (c) { var n = c.split('=')[0].trim(); if (/^_ym/.test(n)) ['', '; domain=.' + location.hostname.replace(/^www\./, '')].forEach(function (d) { doc.cookie = n + '=; Max-Age=0; path=/' + d; }); }); location.reload();
-  }
-  function cookieBox(b) { if (kit) return; if (agreed()) metrika(); else setTimeout(function () { b.hidden = !!agreed(); }, 2500); }
-  /* Яндекс Метрика: номер счётчика — в data-ym блока cookie. Пусто — счётчика нет */
-  function meter() { var b = one('[data-ym]'); return b ? +b.getAttribute('data-ym') : 0; }
-  function metrika() {
-    var id = meter(); if (!id || window.ym || agreed() !== 'all') return;
-    window.ym = function () { (window.ym.a = window.ym.a || []).push(arguments); }; window.ym.l = +new Date();
-    var s = doc.createElement('script'); s.async = true; s.src = 'https://mc.yandex.ru/metrika/tag.js'; doc.head.appendChild(s); window.ym(id, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true });
-  }
-  /* цели: book — открыли бронь, form_… — отправили форму, msg_… — ушли в мессенджер, tel — нажали на телефон */
-  function goal(n) { if (window.ym && meter()) window.ym(meter(), 'reachGoal', n); }
-
-  /* ---------- галерея: ленты едут сами, их можно тянуть, фото открывается крупно ---------- */
-  var wall = [], shots = [], at = 0, frame = function (im, t, d) { return { k: im.getAttribute('src'), s: im.getAttribute('srcset') || '', t: t, d: d }; };
-  function view(k, way) {
-    at = (k + shots.length) % shots.length; var s = shots[at], im = one('[data-view-img]');
-    im.srcset = s.s; im.sizes = '(max-width:760px) 300px,100vw'; im.src = s.k; im.alt = s.t; one('[data-view-text]').textContent = s.t; one('[data-view-more]').textContent = s.d || ''; one('[data-view-n]').textContent = (at + 1) + ' / ' + shots.length;
-    if (!calm && im.animate) im.animate([{ opacity: 0, transform: way ? 'translateX(' + 40 * way + 'px)' : 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,.61,.36,1)' });
-  }
-  function gallery(g) {
-    wall = all('[data-photo]', g).map(function (b, i) { b.gtN = i; return frame(one('img', b), b.getAttribute('data-text')); });
-    var rows = all('[data-run]', g).map(function (r) { return { e: r, x: 0, v: 0, w: 0, s: +r.getAttribute('data-run') * .032 }; });
-    var size = function () { rows.forEach(function (r) { r.w = r.e.children[r.e.children.length / 2].offsetLeft - r.e.children[0].offsetLeft; }); }; size(); addEventListener('resize', size);
-    var hold = null, moved = false, over = false, on = false, x0 = 0, lx = 0, lt = 0, last = 0;
-    var put = function (r) { if (r.w) { r.x = ((r.x % r.w) - r.w) % r.w; } r.e.style.transform = 'translate3d(' + r.x.toFixed(2) + 'px,0,0)'; }; rows.forEach(put);
-    function tick(now) {
-      if (!on) return; var dt = Math.min(40, now - (last || now)); last = now;
-      rows.forEach(function (r) { if (hold === r) return; if (Math.abs(r.v) > .01) { r.x += r.v * dt; r.v *= Math.pow(.995, dt); } else r.v = 0; if (!over && !hold && !calm) r.x += r.s * dt; put(r); });
-      requestAnimationFrame(tick);
-    }
-    if (window.IntersectionObserver) new IntersectionObserver(function (es) { var v = es[0].isIntersecting; if (v && !on) { on = true; last = 0; size(); requestAnimationFrame(tick); } else if (!v) on = false; }).observe(g); else { on = true; requestAnimationFrame(tick); }
-    g.addEventListener('pointerenter', function (e) { over = e.pointerType === 'mouse'; }); g.addEventListener('pointerleave', function () { over = false; });
-    g.addEventListener('pointerdown', function (e) { if (e.button) return; var q = e.target.closest('[data-run]'); hold = rows.filter(function (r) { return r.e === q; })[0] || null; if (!hold) return; moved = false; x0 = lx = e.clientX; lt = e.timeStamp; hold.v = 0; });
-    addEventListener('pointermove', function (e) {
-      if (!hold) return; if (!moved && Math.abs(e.clientX - x0) < 6) return; if (!moved) { moved = true; g.classList.add('is-drag'); lx = e.clientX; return; }
-      var dx = e.clientX - lx, dt = e.timeStamp - lt; hold.x += dx; put(hold); if (dt > 0) hold.v = hold.v * .6 + dx / dt * .4; lx = e.clientX; lt = e.timeStamp;
-    });
-    var end = function (e) { if (!hold) return; if (!moved || e.timeStamp - lt > 80) hold.v = 0; hold = null; g.classList.remove('is-drag'); setTimeout(function () { moved = false; }, 0); };
-    addEventListener('pointerup', end); addEventListener('pointercancel', end); g.addEventListener('dragstart', function (e) { e.preventDefault(); });
-    g.addEventListener('click', function (e) {
-      var b = e.target.closest('.gt-gallery__item'); if (!b || moved) return; var l = b.parentNode.children, n = l.length / 2, i = Array.prototype.indexOf.call(l, b) % n;
-      shots = wall; GT.open('photo'); view(l[i].gtN, 0);
-    });
-    var st = one('[data-view-stage]'), sx = null; if (!st) return;
-    st.addEventListener('pointerdown', function (e) { sx = e.clientX; }); addEventListener('pointerup', function (e) { if (sx === null) return; var d = e.clientX - sx; sx = null; if (Math.abs(d) > 40) view(at + (d < 0 ? 1 : -1), d < 0 ? 1 : -1); });
-    doc.addEventListener('keydown', function (e) { if (!one('#pop-photo:not([hidden])')) return; if (e.key === 'ArrowRight') view(at + 1, 1); if (e.key === 'ArrowLeft') view(at - 1, -1); });
-  }
-
-  /* ---------- квиз: вопросы лежат в разметке, скрипт только листает ---------- */
-  var MSG = { tg: 'https://t.me/AyurvedaTour_bot', wa: 'https://api.whatsapp.com/send?phone=79191006789', max: 'https://max.ru/id7718536538_biz' };
-  function quiz(q) {
-    var steps = all('[data-quiz-step]', q), n = steps.length - 1, i = 0, a = {};
-    var now = new Date(), M = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'], m0 = now.getMonth() + (now.getDate() > 20 ? 1 : 0);
-    all('[data-month]', q).forEach(function (b, k) { var m = M[(m0 + k) % 12]; b.setAttribute('data-v', m); one('b', b).textContent = m; });
-    function text() { return 'Здравствуйте! Хочу подобрать тур: ' + [a.type === 'ind' ? 'индивидуально' : 'с\u00a0группой', a.days, a.people, a.month].filter(Boolean).map(function (x) { return x.replace(/ /g, '\u00a0'); }).join(', ').toLowerCase() + '.'; }
-    function show(k) {
-      i = k; steps.forEach(function (s, j) { s.hidden = j !== k; });
-      all('[data-if]', q).forEach(function (g) { g.hidden = g.getAttribute('data-if') !== (a.type || 'group'); });
-      all('[data-quiz-photo]', q).forEach(function (p, j) { p.classList.toggle('is-on', j === k); });
-      q.classList.toggle('is-going', k > 0); var bk = one('[data-quiz-back]', q); bk.tabIndex = k ? 0 : -1; bk.setAttribute('aria-hidden', String(!k));
-      one('[data-quiz-n]', q).textContent = k < n ? 'Шаг ' + (k + 1) + ' из ' + n : 'Почти готово';
-      one('.gt-bar i', q).style.width = Math.min(100, (k + 1) / n * 100) + '%';
-      if (k === n) { tab(one('[role="tab"]', q)); one('[data-quiz-text]', q).textContent = text().replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2'); one('[data-quiz-input]', q).value = text(); one('.gt-msg--wa', q).href = MSG.wa + '&text=' + encodeURIComponent(text()); }
-    }
-    /* плавный переход: шаг уходит, высота подстраивается, новый появляется */
-    var body = one('[data-quiz-body]', q), busy = false;
-    function step(k) {
-      if (busy || k < 0) return; if (calm || kit) return show(k);
-      busy = true; var old = steps[i], h0 = body.offsetHeight; q.style.setProperty('--way', k > i ? 1 : -1); old.classList.remove('is-in'); old.classList.add('is-out');
-      setTimeout(function () {
-        old.classList.remove('is-out'); show(k); var h1 = body.offsetHeight, now = steps[k]; now.classList.add('is-in');
-        if (Math.abs(h1 - h0) > 2) body.animate([{ height: h0 + 'px', flex: 'none' }, { height: h1 + 'px', flex: 'none' }], { duration: 520, easing: 'cubic-bezier(.22,.61,.36,1)' });
-        setTimeout(function () { busy = false; }, 260); setTimeout(function () { now.classList.remove('is-in'); }, 900);
-      }, 260);
-    }
-    q.addEventListener('click', function (e) {
-      var b = e.target.closest('.gt-pick'); if (e.target.closest('[data-quiz-back]')) return step(i - 1);
-      if (!b) return; var s = b.closest('[data-quiz-step]');
-      all('.gt-pick', s).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      a[s.getAttribute('data-quiz-step')] = b.getAttribute('data-v'); setTimeout(function () { step(i + 1); }, calm ? 0 : 220);
-    });
-    q.gtShow = show; q.gtAnswers = a;
-  }
-
-  /* ---------- обложка: кадр стоит сразу, видео поверх него — когда загрузилось ---------- */
-  function cover(c) {
-    var s = all('[data-cover-slide]', c), t = all('[data-cover-go]', c), n = 0, timer = 0, seen = true, film = !calm && !kit && matchMedia('(min-width:761px)').matches;
-    function video(k) {
-      var x = s[k], v = one('video', x); if (v || !film || !x.getAttribute('data-video')) return v; v = doc.createElement('video');
-      v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto';
-      v.addEventListener('playing', function () { x.classList.add('is-live'); }); v.src = x.getAttribute('data-video'); x.appendChild(v); return v;
-    }
-    function show(k) {
-      n = (k + s.length) % s.length; clearTimeout(timer);
-      s.forEach(function (x, j) { x.classList.toggle('is-on', j === n); var v = j === n ? video(j) : one('video', x); if (!v) return; if (j === n && seen) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); });
-      t.forEach(function (b, j) { b.setAttribute('aria-pressed', String(j === n)); });
-      if (calm || !seen) return; timer = setTimeout(function () { show(n + 1); }, 7000);
-      var i = one('img', s[(n + 1) % s.length]); if (i) i.loading = 'eager'; if (film) setTimeout(function () { video((n + 1) % s.length); }, 3000);
-    }
-    t.forEach(function (b, k) { b.addEventListener('click', function () { show(k); }); });
-    if (window.IntersectionObserver) new IntersectionObserver(function (e) { var v = e[0].isIntersecting; if (v === seen) return; seen = v; show(n); }).observe(c);
-    if (kit) return; if (doc.readyState === 'complete') show(0); else addEventListener('load', function () { show(0); });
-  }
-
-  /* ---------- программа по дням: на широком экране дни сменяются на месте ---------- */
-  function tour(c) {
-    var pin = one('[data-tour-pin]', c), days = all('[data-tour-day]', c), go = all('[data-tour-go]', c), cur = 0, raf = 0, timer = 0, seen = false;
-    var wide = matchMedia('(min-width:1025px) and (min-height:640px) and (min-aspect-ratio:1/1) and (prefers-reduced-motion:no-preference)');
-    var ease = function (t) { t = Math.max(0, Math.min(1, t)); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
-    function pick(d, k) {
-      var b = all('[data-tour-place]', d), s = all('[data-tour-shot]', d), im = b[k] && one('img', b[k]), bl = one('.gt-tour__blur img', d); if (!b.length) return; k = (k + b.length) % b.length; d.gtN = k;
-      b.forEach(function (x, j) { x.setAttribute('aria-pressed', String(j === k)); }); s.forEach(function (x, j) { x.classList.toggle('is-on', j === k); });
-      im = one('img', b[k]); if (bl && im) bl.src = im.getAttribute('src'); all('img', s[(k + 1) % s.length]).concat(all('img', s[k])).forEach(function (i) { i.loading = 'eager'; });
-    }
-    /* фото мест листаются сами, пока день на экране */
-    function run() {
-      clearTimeout(timer); all('.is-run', c).forEach(function (b) { b.classList.remove('is-run'); }); if (calm || !seen || !wide.matches) return;
-      var d = days[cur], b = all('[data-tour-place]', d); if (b.length < 2 || d.gtHeld) return; var x = b[d.gtN || 0]; void x.offsetWidth; x.classList.add('is-run');
-      timer = setTimeout(function () { pick(d, (d.gtN || 0) + 1); run(); }, 5000);
-    }
-    function tick() {
-      raf = 0; var r = c.getBoundingClientRect(), H = pin.offsetHeight, on = r.top < innerHeight * .9 && r.bottom > innerHeight * .4, was = cur, saw = seen;
-      var h = one('[data-header]'); if (h) h.classList.toggle('has-bar', on); seen = r.top < innerHeight * .5 && r.bottom > innerHeight * .5;
-      if (!wide.matches) { if (c.gtPinned) { c.gtPinned = false; days.forEach(function (d) { d.style.transform = d.style.visibility = ''; one('.gt-tour__text', d).style.transform = ''; d.style.removeProperty('--zoom'); }); } return; }
-      c.gtPinned = true; var s = Math.max(0, Math.min(days.length - 1, -r.top / H)); cur = 0;
-      days.forEach(function (d, j) {
-        var m = ease((s - j - .28) / .72), p = j ? ease((s - j + 1 - .28) / .72) : 1;
-        d.style.transform = m > 0 ? 'translate3d(0,' + (-m * 100).toFixed(3) + '%,0)' : ''; d.style.visibility = m >= 1 ? 'hidden' : ''; d.style.setProperty('--zoom', (1.12 - .12 * p).toFixed(4));
-        one('.gt-tour__text', d).style.transform = p < 1 ? 'translate3d(0,' + ((1 - p) * 28).toFixed(2) + 'px,0)' : ''; if (p >= .5) cur = j;
-      });
-      if (was !== cur || saw !== seen) { go.forEach(function (b, j) { if (j === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); if (was !== cur) days[was].gtHeld = false; run(); }
-    }
-    var ask = function () { if (!raf) raf = requestAnimationFrame(tick); };
-    c.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-tour-place]'), g = e.target.closest('[data-tour-go]');
-      if (b) { var d = b.closest('[data-tour-day]'); d.gtHeld = true; pick(d, all('[data-tour-place]', d).indexOf(b)); run(); }
-      if (g) { var y = c.getBoundingClientRect().top + scrollY + go.indexOf(g) * pin.offsetHeight + 1; if (window.lenis) window.lenis.scrollTo(y, { force: true }); else scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' }); }
-    });
-    if (kit) return; addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); tick();
-  }
-
-  /* ---------- чат: мышь навели — список открыт, убрали — закрыт. На телефоне открывает нажатие ---------- */
-  function chatOpen(on) { var c = one('[data-chat]'); if (!c) return; one('.gt-chat__list', c).hidden = !on; one('[data-chat-btn]', c).setAttribute('aria-expanded', String(on)); }
-  function chat(c) {
-    var t = 0;
-    c.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'mouse') return; clearTimeout(t); c.gtHover = true; chatOpen(true); });
-    c.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'mouse') return; c.gtHover = false; t = setTimeout(function () { chatOpen(false); }, 250); });
-    c.addEventListener('keydown', function (e) { if (e.key === 'Escape') chatOpen(false); });
-  }
-
-  /* ---------- нажатия ---------- */
-  doc.addEventListener('click', function (e) {
-    var t = e.target, el; if (!t.closest) return;
-    if ((el = t.closest('.gt a[href^="tel:"],.gt [data-msg]'))) goal(el.hasAttribute('data-msg') ? 'msg_' + el.getAttribute('data-msg') : 'tel');
-    var chat = one('[data-chat]'), list = chat && one('.gt-chat__list', chat), cb = chat && one('[data-chat-btn]', chat);
-    if (t.closest('[data-chat-btn]')) { chatOpen(list.hidden || chat.gtHover); return; }   /* мышь уже открыла список — нажатие его не закрывает */
-    if (list && !list.hidden && !t.closest('[data-chat]')) chatOpen(false);
-    if (t.closest('[data-menu]')) { menu(one('[data-menu-panel]').hidden); return; }
-    if ((el = t.closest('[data-card-open]')) && !t.closest('button,a')) { GT.open(el.getAttribute('data-card-open')); return; }   /* карточка целиком открывает программу */
-    if ((el = t.closest('[data-pop-open]'))) { e.preventDefault(); var to = el.getAttribute('data-pop-open'); if (to === 'book') GT.book(); else GT.open(to); return; }
-    var w = t.closest('[data-program]');
-    if (w && t.closest('[data-prog-book]')) { GT.book(w.gtDate, at0(w, 'program')); return; }
-    if (w && t.closest('[data-prog-ask]')) { GT.open('ask', at0(w, 'p-name')); return; }
-    if (w && (el = t.closest('[data-shot-open]'))) {
-      var fs = all('[data-shot]', w).slice(1); shots = fs.map(function (f) { var c = one('figcaption', f); return frame(one('img', f), c.firstElementChild.textContent, c.lastElementChild.textContent); });
-      GT.open('photo'); view(fs.findIndex(function (f) { return at0(f, 'shot') === at0(el, 'shot-open') && at0(f, 'day') === at0(el.closest('[data-day]'), 'day'); }), 0); return;
-    }
-    if ((el = t.closest('[data-contact-as]'))) { var cf = el.closest('[data-contact]'); contact(cf, el.getAttribute('data-contact-as')); one('input', cf).focus(); return; }
-    if ((el = t.closest('[data-book-tour]'))) { GT.book('', el.getAttribute('data-book-tour')); return; }
-    if ((el = t.closest('.gt [data-book]'))) { GT.book(el.getAttribute('data-book')); return; }
-    if (t.closest('.gt-dialog [data-msg]') && navigator.clipboard) navigator.clipboard.writeText(one('[data-quiz-text]').textContent.replace(/\u2060/g, '')).then(function () { toast('Текст скопирован, вставьте его в чат'); }, function () {});
-    if ((el = t.closest('[data-review]'))) { GT.open('reviews'); var rv = doc.getElementById('review-' + el.getAttribute('data-review')), sh = rv.closest('[role="dialog"]'); all('.is-here', sh).forEach(function (x) { x.classList.remove('is-here'); }); sh.scrollTop = rv.offsetTop - 96; rv.classList.add('is-here'); setTimeout(function () { rv.classList.remove('is-here'); }, 1600); return; }
-    if ((el = t.closest('[data-view]'))) { view(at + +el.getAttribute('data-view'), +el.getAttribute('data-view')); return; }
-    if ((el = t.closest('[data-cookie]'))) { cookie(el.getAttribute('data-cookie')); return; }
-    if ((el = t.closest('.gt-qa summary'))) { e.preventDefault(); fold(el.parentNode); return; }
-    if (t.closest('[data-pop-close]') || t.matches('[data-pop]')) { GT.close(); return; }
-    if ((el = t.closest('[role="tab"]')) && el.closest('[data-tabs]')) { tab(el); return; }
-    if ((el = t.closest('[data-go]'))) { GT.go(el.getAttribute('data-go')); return; }
-    if ((el = t.closest('.gt a[href^="#"]')) && el.getAttribute('href').length > 1) { e.preventDefault(); if (!kit) GT.go(el.getAttribute('href')); }
-  });
-
-  /* кнопка чата не закрывает кнопки обложки и дней, форму и квиз */
-  var near = new Set(), io = window.IntersectionObserver && !kit && new IntersectionObserver(function (es) {
-    es.forEach(function (e) { near[e.isIntersecting ? 'add' : 'delete'](e.target); });
-    var c = one('[data-chat]'); if (c) c.classList.toggle('is-off', near.size > 0);
-  }, { rootMargin: '-60% 0px -4% 0px' });
-
-  /* ---------- появление, одно на весь сайт: текст поднимается, фото проявляется, соседние — друг за другом ---------- */
-  function parts(g) {   /* плашка раскладывается на фото, заголовок, текст, пункты и кнопку */
-    var out = []; all(':scope>*', g).forEach(function (x) { if (x.matches('.gt-pad,.gt-over,.gt-over__in,.gt-facts')) out = out.concat(parts(x)); else out.push(x); }); return out;
-  }
-  var show = function (l) { l.forEach(function (x, i) { x.style.setProperty('--wait', Math.min(i, 6) * .09 + 's'); x.classList.add('is-coming'); x.classList.remove('is-below'); setTimeout(function () { x.classList.remove('is-coming'); x.style.removeProperty('--wait'); }, 2200); }); };
-  var wait = [];   /* по порядку на странице: проскочили мимо — показываем сразу, чтобы не осталось пустых мест */
-  var eye = !kit && !calm && window.IntersectionObserver && new IntersectionObserver(function (es) {
-    var l = [], far = -1; es.forEach(function (e) { if (!e.isIntersecting) return; eye.unobserve(e.target); far = Math.max(far, wait.indexOf(e.target)); l = l.concat(e.target.gtGroup || [e.target]); });
-    wait = wait.filter(function (x, i) {
-      var g = x.gtGroup || [x]; if (l.indexOf(g[0]) >= 0) return false;
-      if (i > far || !x.offsetParent || x.getBoundingClientRect().bottom > 0) return true;
-      eye.unobserve(x); g.forEach(function (y) { y.classList.remove('is-below'); }); return false;
-    });
-    show(l);
-  }, { rootMargin: '0px 0px -12% 0px' });
-  function appear(g) {
-    if (!eye) return; var how = g.getAttribute('data-in'), k = (how === 'deep' ? parts(g) : all(':scope>*', g)).filter(function (x) { return x.getBoundingClientRect().top > innerHeight * .88 || !x.offsetParent; }); if (!k.length) return;
-    k.forEach(function (x) { x.classList.add('is-below'); });
-    if (how === 'all') { g.gtGroup = k; k = [g]; }   /* all — лента: карточки за краем экрана появляются вместе */
-    k.forEach(function (x) { wait.push(x); eye.observe(x); });
-    wait.sort(function (a, b) { return a.compareDocumentPosition(b) & 4 ? -1 : 1; });
-  }
-
-  /* полоска сверху: сколько страницы пройдено. Высоту меряем заранее, при прокрутке только двигаем полоску */
-  function read(b) {
-    var line = one('i', b), max = 1, busy = 0;
-    function draw() { busy = 0; line.style.transform = 'scaleX(' + Math.max(0, Math.min(1, window.scrollY / max)).toFixed(4) + ')'; }
-    function size() { max = Math.max(1, doc.documentElement.scrollHeight - window.innerHeight); draw(); }
-    window.addEventListener('scroll', function () { if (!busy) busy = requestAnimationFrame(draw); }, { passive: true });
-    window.addEventListener('resize', size); if (window.ResizeObserver) new ResizeObserver(size).observe(doc.body); size();
-  }
-
-  /* ---------- что где включается ---------- */
-  GT.use('[data-read]', read); GT.use('[data-next-date],[data-range],select[data-dates]', fillDate); GT.use('[data-cover]', cover); GT.use('[data-tour]', tour); GT.use('[data-chat]', chat);
-  GT.use('[data-program]', program); GT.use('[data-dates-block]', dateBlock); GT.use('[data-slider]', slider); GT.use('[data-quiz]', quiz); GT.use('[data-gallery]', gallery); GT.use('[data-cookie-box]', cookieBox);
-  GT.use('form.js-form-proccess', function (f) { f.addEventListener('tildaform:aftererror', function () { lost(f); }); });
-  if (io) GT.use('[data-no-chat],#quiz,#request,#contacts', function (e) { io.observe(e); });
-  GT.use('[data-in]', appear); GT.use('[data-header]', head);
-  GT.ready = true; GT.start(); (window.gtLate || []).forEach(GT.start);
-  if (doc.readyState !== 'complete') addEventListener('load', function () { GT.start(); });
-})();
+/* поведение деталей: окна, меню, формы, даты, квиз, отзывы. Читаемый исходник — site/src/ui.js, здесь он без комментариев: код страницы вмещает 64 КБ */
+(function(){if(window.GT)return
+var GT=window.GT={},kit=!!window.GT_KIT,doc=document,root=doc.documentElement
+var all=function(s,r){return Array.prototype.slice.call((r||doc).querySelectorAll(s))}
+var one=function(s,r){return(r||doc).querySelector(s)}
+var calm=matchMedia("(prefers-reduced-motion: reduce)").matches
+var uses=[]
+function wake(scope,u){var l=all(u.sel,scope)
+if(scope.matches&&scope.matches(u.sel))l.unshift(scope)
+l.forEach(function(e){if(u.on.has(e))return
+u.on.add(e)
+try{u.fn(e)}catch(x){console.error(x)}})}GT.use=function(sel,fn){var u={sel:sel,fn:fn,on:new WeakSet}
+uses.push(u)
+if(GT.ready)wake(doc,u)}
+GT.start=function(scope){uses.forEach(function(u){wake(scope||doc,u)})}
+var MON=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"]
+var SEASON=[new Date(2026,8,26),new Date(2027,4,1)],DAYS=7
+var pad=function(n){return(n<10?"0":"")+n}
+var iso=function(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+var day=function(v){v=v.split("-")
+return new Date(+v[0],v[1]-1,+v[2])},WEEK={4:"четверг",6:"суббота"}
+GT.dates=function(count,dow,since){var d=new Date,out=[]
+d.setHours(0,0,0,0)
+d.setDate(d.getDate()+1)
+if(d<SEASON[0])d=new Date(SEASON[0])
+if(since&&d<day(since))d=day(since)
+for(;d<=SEASON[1]&&out.length<count;d.setDate(d.getDate()+1))if(d.getDay()===(dow||6))out.push(new Date(d))
+return out}
+GT.range=function(d,days){var e=new Date(d)
+e.setDate(e.getDate()+(days||DAYS)-1)
+return pad(d.getDate())+"."+pad(d.getMonth()+1)+" — "+pad(e.getDate())+"."+pad(e.getMonth()+1)}
+function fillDate(e){var ds=GT.dates(9)
+if(!ds.length)return
+if(e.matches("select"))options(e,ds,6)
+else e.textContent=e.hasAttribute("data-range")?GT.range(ds[0]):ds[0].getDate()+" "+MON[ds[0].getMonth()]}function options(s,ds,dow){s.innerHTML=ds.map(function(d){return'<option data-d="'+iso(d)+'">'+d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear()+", "+WEEK[dow]+"</option>"}).join("")+"<option>Другая дата или пока не знаю</option>"}function dateBlock(q){var ds=GT.dates(9),box=one("[data-date-picks]",q),b=one("[data-book]",q)
+if(!ds.length)return
+box.innerHTML=ds.slice(0,8).map(function(d,i){return'<button class="gt-pick" type="button" data-date="'+iso(d)+'" aria-pressed="'+!i+'"><b>'+d.getDate()+"</b><small>"+MON[d.getMonth()]+"</small></button>"}).join("")+'<button class="gt-pick gt-pick--other" type="button" data-date-other aria-haspopup="dialog"><b>Другая</b><small>дата</small></button>'
+function set(p){var d=day(p.getAttribute("data-date"))
+all(".gt-pick",box).forEach(function(x){x.setAttribute("aria-pressed",String(x===p))})
+one("[data-range]",q).textContent=GT.range(d)
+one("span",b).textContent="Забронировать на "+d.getDate()+" "+MON[d.getMonth()]
+b.setAttribute("data-book",iso(d))}box.addEventListener("click",function(e){var p=e.target.closest(".gt-pick")
+if(!p)return
+if(p.hasAttribute("data-date-other"))GT.book(null)
+else set(p)})
+set(box.firstElementChild)}var prog=function(id){return doc.getElementById("pop-prog-"+id)},at0=function(p,k){return p.getAttribute("data-"+k)}
+function program(p){var ds=GT.dates(9,+at0(p,"p-dow"),at0(p,"p-since")),box=one("[data-prog-dates]",p),b=one("[data-prog-date]",p),l=one("[data-prog-date-t]",p)
+function set(x,mine){all(".gt-pick",box).forEach(function(y){y.setAttribute("aria-pressed",String(y===x))})
+p.gtDate=x.getAttribute("data-date")
+var d=day(p.gtDate)
+b.textContent=d.getDate()+" "+MON[d.getMonth()]
+l.textContent=mine?"ваш заезд":"ближайший заезд"}if(ds.length){box.innerHTML=ds.map(function(d){return'<button class="gt-pick" type="button" data-date="'+iso(d)+'"><b>'+d.getDate()+"</b><small>"+MON[d.getMonth()]+"</small></button>"}).join("")
+box.addEventListener("click",function(e){var x=e.target.closest(".gt-pick")
+if(x)set(x,true)})
+set(box.firstElementChild)}var s=one("[data-shots]",p),f=all("[data-shot]",s),n=one("[data-shot-n]",s),i=0,x0=null
+p.gtShot=function(k){i=(k+f.length)%f.length
+f[i].hidden=f[(i+1)%f.length].hidden=false
+f.forEach(function(x,j){x.classList.toggle("is-on",j===i)
+x.setAttribute("aria-hidden",String(j!==i))})
+n.textContent=i+1+" / "+f.length}
+p.gtDay=function(n){for(var k=0;k<f.length;k++)if(at0(f[k],"day")===n)return p.gtShot(k)}
+s.addEventListener("click",function(e){var a=e.target.closest("[data-shot-go]")
+if(a)p.gtShot(i+ +at0(a,"shot-go"))})
+s.addEventListener("pointerdown",function(e){x0=e.target.closest("button")?null:e.clientX})
+s.addEventListener("pointerup",function(e){if(x0===null)return
+var d=e.clientX-x0
+x0=null
+if(Math.abs(d)>40)p.gtShot(i+(d<0?1:-1))})
+s.addEventListener("dragstart",function(e){e.preventDefault()})
+p.gtReset=function(){all('[role="tablist"]',p).forEach(function(t){tab(t.firstElementChild)})
+one("[data-scroll]",p).scrollTop=0
+p.gtShot(0)}}GT.book=function(v,id){var p=prog(id||"classic"),w=doc.getElementById("pop-book"),s=w&&one("select[data-dates]",w),put=function(k,t){one("[data-book-"+k+"]",w).textContent=t}
+if(!w)return
+if(p){var im=one("[data-book-img]",w),src=at0(p,"p-img")
+put("len",at0(p,"p-len"))
+put("price",at0(p,"p-price"))
+put("route",at0(p,"p-route"))
+put("name",at0(p,"p-name"))
+one("[data-book-name]",w).hidden=!id||id==="classic"
+if(im.getAttribute("src")!==src){im.src=src
+im.alt=at0(p,"p-name")}options(s,GT.dates(9,+at0(p,"p-dow"),at0(p,"p-since")),+at0(p,"p-dow"))
+w.gtDays=+at0(p,"p-days")}var o=v===null?null:v?one('option[data-d="'+v+'"]',s):s.options[0]
+GT.open("book",p&&at0(p,"p-name"))
+goal("book")
+s.selectedIndex=o?o.index:s.options.length-1
+s.dispatchEvent(new Event("change",{bubbles:true}))}
+doc.addEventListener("change",function(e){var s=e.target
+if(!s.matches||!s.matches("#pop-book select[data-dates]"))return
+var d=s.options[s.selectedIndex].getAttribute("data-d")
+one("#pop-book [data-range]").textContent=!d?"Дату подберём":GT.range(day(d),doc.getElementById("pop-book").gtDays)})
+var back=null,trail=[]
+var lock=function(){doc.body.classList.toggle("gt-lock",!!one("[data-pop]:not([hidden]),[data-menu-panel]:not([hidden])"))
+root.style.overflow=doc.body.classList.contains("gt-lock")?"hidden":""}
+var pane=function(p){return one("[data-scroll]",p)||one('[role="dialog"]',p)}
+GT.open=function(name,about){var p=doc.getElementById("pop-"+name),was=one("[data-pop]:not([hidden])")
+if(!p||p===was)return
+if(!was){back=doc.activeElement
+trail=[]}else{was.gtY=pane(was).scrollTop
+was.hidden=true
+if(/^(doc|policy)$/.test(name)||was.gtShot&&/^(ask|book|photo)$/.test(name))trail.push(was)
+else trail=[]}all("[data-prog-field]",p).forEach(function(x){x.value=about||""})
+all("[data-prog-about]",p).forEach(function(x){x.textContent=about?"Программа «"+about+"». ":""})
+p.hidden=false
+if(p.gtReset)p.gtReset()
+else pane(p).scrollTop=0
+lock()
+if(!kit)one('[role="dialog"]',p).focus({preventScroll:true})}
+GT.close=function(){all("[data-pop]").forEach(function(p){p.hidden=true})
+var p=trail.pop()
+if(p){p.hidden=false
+pane(p).scrollTop=p.gtY||0
+one('[role="dialog"]',p).focus({preventScroll:true})
+return}lock()
+if(back&&back.focus&&!kit)back.focus({preventScroll:true})
+back=null}
+doc.addEventListener("keydown",function(e){var p=one("[data-pop]:not([hidden])")
+if(e.key==="Escape"){if(p)GT.close()
+else menu(false)}if(e.key!=="Tab"||!p)return
+var f=all("a[href],button:not([disabled]),input:not([type=hidden]),select,textarea",p).filter(function(x){return x.offsetParent})
+if(!f.length)return
+if(e.shiftKey&&(doc.activeElement===f[0]||doc.activeElement===one('[role="dialog"]',p))){e.preventDefault()
+f[f.length-1].focus()}else if(!e.shiftKey&&doc.activeElement===f[f.length-1]){e.preventDefault()
+f[0].focus()}})
+function menu(on){var h=one("[data-header]"),m=one("[data-menu-panel]")
+if(!h||!m||m.hidden===!on)return
+m.hidden=!on
+h.classList.toggle("is-open",on)
+lock()
+var b=one("[data-menu]",h)
+b.setAttribute("aria-expanded",String(on))
+b.setAttribute("aria-label",on?"Закрыть меню":"Открыть меню")}GT.menu=menu
+var lastY=0
+function head(){var h=one("[data-header]")
+if(!h)return
+var y=Math.max(0,scrollY)
+h.classList.toggle("is-stuck",y>80)
+h.classList.toggle("is-top",y<200)
+if(Math.abs(y-lastY)>6){h.classList.toggle("is-away",y>lastY&&y>200)
+var c=one("[data-chat]")
+if(c)c.classList.toggle("is-wide",y<lastY||y<200)
+lastY=y}}addEventListener("scroll",head,{passive:true})
+GT.go=function(sel){var t=sel==="#top"?doc.body:one(sel)
+if(!t)return
+trail=[]
+GT.close()
+menu(false)
+var y=sel==="#top"?0:t.getBoundingClientRect().top+scrollY
+if(window.lenis){window.lenis.start()
+window.lenis.scrollTo(y,{force:true})}else scrollTo({top:y,behavior:calm?"auto":"smooth"})}
+var ABROAD=/^(99[234568]|37\d|38\d|97\d|3[0-69]|4[0134678]|49|9[0-58]|86|82|81|84|6[0-6]|1|2|5)/
+GT.mask=function(v){v=v.slice(Math.max(0,v.lastIndexOf("+")))
+var d=v.replace(/\D/g,""),plus=/^\s*\+/.test(v)
+if(!d)return plus?"+":""
+if(plus&&/^7[78][3489]\d{9}$/.test(d))d="7"+d.slice(2)
+if(plus&&/^8[39]/.test(d))d="7"+d.slice(1)
+if(plus&&d.charAt(0)==="7"&&(/^7([0125]\d{0,2}|37\d?|380)$/.test(d)||d.length>11&&ABROAD.test(d.slice(1))))d=d.slice(1)
+if(plus&&d.charAt(0)!=="7"){d=d.slice(0,15)
+var c=d.charAt(0)==="1"?1:/^(2|3[578]|42|50|59|6[789]|8[0578]|9[679])/.test(d)?3:2
+return"+"+[d.slice(0,c),d.slice(c,c+3),d.slice(c+3,c+6),d.slice(c+6)].filter(Boolean).join(" ")}if(plus||d.length>10&&/^[78]/.test(d)||d==="7"||d==="8")d=d.slice(1)
+d=d.slice(0,10)
+var r="+7"
+if(d.length)r+=" ("+d.slice(0,3)
+if(d.length>3)r+=") "+d.slice(3,6)
+if(d.length>6)r+="-"+d.slice(6,8)
+if(d.length>8)r+="-"+d.slice(8,10)
+return r}
+var nick=function(v){return"@"+v.replace(/^\s*(https?:\/\/)?(t\.me\/|telegram\.me\/)?/i,"").replace(/[^A-Za-z0-9_]/g,"").slice(0,32)}
+function typed(i){var end=i.selectionStart,left=i.value.slice(0,end).replace(/\D/g,"").length,last=end===i.value.length,v=GT.mask(i.value)
+if(v===i.value)return
+i.value=v
+if(last||i.setSelectionRange===undefined)return
+for(var k=0,n=0;k<v.length&&n<left;k++)if(/\d/.test(v.charAt(k)))n++
+i.setSelectionRange(k,k)}function problem(i){if(i.type==="checkbox")return!i.checked
+var v=i.value.trim(),n=v.replace(/\D/g,"").length
+if(!v)return true
+if(i.name==="Ник в Telegram")return!/^@[A-Za-z][A-Za-z0-9_]{3,31}$/.test(v)
+return i.type==="tel"&&(/^\+7/.test(v)?n!==11:n<9)}function contact(f,as){var i=one("input",f),was=i.type==="tel"?"tel":"nick",tel=as==="tel"
+if(as===was)return
+f["gt_"+was]=i.value
+i.type=tel?"tel":"text"
+i.name=tel?"Телефон":"Ник в Telegram"
+i.setAttribute("aria-label",i.name)
+i.setAttribute("inputmode",as==="tel"?"tel":"text")
+i.setAttribute("autocomplete",tel?"tel":"off")
+i.setAttribute("autocapitalize","off")
+i.spellcheck=false
+i.placeholder=tel?"":"@username"
+i.value=f["gt_"+as]||(tel?"+7":"")
+one("em",f).textContent=tel?"Введите номер полностью":"Латинские буквы, цифры и _, от 4 знаков"
+all("[data-contact-as]",f).forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-contact-as")===as))})
+f.classList.remove("is-error")
+i.removeAttribute("aria-invalid")}function mark(i){var b=problem(i),f=i.closest(".gt-field,.gt-check")
+f.classList.toggle("is-error",b)
+i.setAttribute("aria-invalid",String(b))
+return b}doc.addEventListener("input",function(e){var i=e.target
+if(!i.closest||!i.closest("[data-form]"))return
+if(i.type==="tel"){if(e.inputType&&e.inputType.indexOf("delete")===0){if(!i.value.replace(/\D/g,""))i.value="+"}else{if(e.inputType==="insertText"&&/^[1-69]$/.test(i.value))i.value="+"+i.value
+typed(i)}}if(i.getAttribute("aria-invalid")==="true")mark(i)})
+doc.addEventListener("focusin",function(e){var i=e.target
+if(i.type==="tel"&&i.closest("[data-form]")&&i.value==="+7")setTimeout(function(){try{i.setSelectionRange(2,2)}catch(x){}},0)})
+function settle(i){var d=i.value.replace(/\D/g,"")
+if(!d)i.value="+7"
+else if(/^9\d{9}$/.test(d))i.value=GT.mask("+7"+d)
+else if(/^8[3489]\d{9}$/.test(d))i.value=GT.mask("+7"+d.slice(1))}doc.addEventListener("focusout",function(e){var i=e.target
+if(i.type==="tel"&&i.closest("[data-form]"))settle(i)})
+var SENT={quiz:["Заявка отправлена","Менеджер пришлёт программы с ценами на ваши даты."],request:["Заявка отправлена","Менеджер свяжется с вами, подберёт даты и пришлёт программу."],book:["Заявка на бронь отправлена","Менеджер свяжется с вами и подтвердит места на выбранную дату."],agency:["Заявка отправлена","Менеджер свяжется с вами и обсудит условия сотрудничества."],ask:["Вопрос отправлен","Ответим в мессенджере или перезвоним."],ind:["Запрос отправлен","Рассчитаем маршрут и пришлём варианты."]}
+doc.addEventListener("submit",function(e){var f=e.target.closest("[data-form]")
+if(!f)return
+e.preventDefault()
+e.stopImmediatePropagation()
+all('input[type="tel"]',f).forEach(settle)
+all('input[name="Ник в Telegram"]',f).forEach(function(i){var n=nick(i.value)
+if(n.length>4)i.value=n})
+var bad=all("[required]",f).filter(mark)
+if(bad.length){bad[0].focus()
+return}if(f.classList.contains("js-form-proccess"))send(f)
+else sent(f)},true)
+function sent(f){var name=f.getAttribute("data-form"),m=SENT[name]
+hold(f,false)
+f.reset()
+all("[data-contact]",f).forEach(function(c){contact(c,"tel")
+one("input",c).value=c.gt_tel="+7"
+c.gt_nick=""})
+one("[data-sent-title]").textContent=m[0]
+one("[data-sent-text]").textContent=m[1]
+GT.open("sent")
+goal("form_"+name)}doc.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".t-submit"),f=b&&b.closest("[data-form]")
+if(!f)return
+e.preventDefault()
+e.stopImmediatePropagation()
+f.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}))},true)
+function hold(f,on){f.gtBusy=on
+f.classList.toggle("is-busy",on)
+clearTimeout(f.gtWait)
+if(on)f.gtWait=setTimeout(function(){hold(f,false)},3e4)}function send(f){if(f.gtBusy)return
+hold(f,true)
+var b=one('[type="submit"]',f),n=0;(function go(){if(window.t_forms__initBtnClick)window.t_forms__initBtnClick({target:b,srcElement:b,preventDefault:function(){}})
+else if(++n<50)setTimeout(go,100)
+else lost(f)})()}function lost(f){hold(f,false)
+toast("Не получилось отправить. Позвоните или напишите нам в мессенджер")}window.gtSent=function(f){sent(f.jquery?f[0]:f)}
+function tab(b){var sc=b.closest("[data-scroll]"),hd=sc&&b.closest("[data-tabs]").querySelector("[data-prog-head]")
+if(hd){var y=hd.getBoundingClientRect().bottom-sc.getBoundingClientRect().top+sc.scrollTop
+if(sc.scrollTop>y)sc.scrollTop=y
+var l=b.parentNode
+if(l.scrollWidth>l.clientWidth)l.scrollTo({left:b.offsetLeft-l.offsetLeft-24,behavior:calm?"auto":"smooth"})}var set=all('[role="tab"]',b.closest('[role="tablist"]')),was=set.findIndex(function(x){return x.getAttribute("aria-selected")==="true"}),now=set.indexOf(b)
+var pan=doc.getElementById(b.getAttribute("aria-controls")),box=pan&&pan.parentNode,h0=box?box.offsetHeight:0
+set.forEach(function(x){var on=x===b,p=doc.getElementById(x.getAttribute("aria-controls"))
+x.setAttribute("aria-selected",String(on))
+if(p)p.hidden=!on})
+if(!pan||was===now||calm)return
+var pic=pan.closest(".gt-photo,.gt-prog__media,.gt-extra__media"),cls=pic?"is-show":"is-turn"
+pan.style.setProperty("--way",now>was?1:-1)
+pan.classList.remove(cls)
+void pan.offsetWidth
+pan.classList.add(cls)
+clearTimeout(pan.gtTurn)
+pan.gtTurn=setTimeout(function(){pan.classList.remove(cls)},900)
+var h1=box.offsetHeight
+if(!pic&&!sc&&Math.abs(h1-h0)>1&&box.animate){box.style.overflow="clip"
+box.animate([{height:h0+"px"},{height:h1+"px"}],{duration:450,easing:"cubic-bezier(.22,.61,.36,1)"}).onfinish=function(){box.style.overflow=""}}}function slider(s){var t=one("[data-slider-track]",s),b=all("[data-slide]",s),x0=null,l0=0,moved=false,v=0,lx=0,lt=0,raf=0
+var step=function(){return t.children.length>1?t.children[1].offsetLeft-t.children[0].offsetLeft:t.clientWidth}
+var bar=one("[data-slider-bar]",s),th=bar&&one("i",bar),pull=false
+var upd=function(){var m=t.scrollWidth-t.clientWidth
+b[0].disabled=t.scrollLeft<4
+b[1].disabled=t.scrollLeft>=m-4
+if(bar){var w=bar.clientWidth,k=Math.max(.16,t.clientWidth/t.scrollWidth)
+th.style.width=w*k+"px"
+th.style.transform="translateX("+(m>0?t.scrollLeft/m*w*(1-k):0)+"px)"
+bar.hidden=m<4}}
+var to=function(e){var r=bar.getBoundingClientRect(),k=th.offsetWidth
+t.scrollLeft=Math.max(0,Math.min(1,(e.clientX-r.left-k/2)/(r.width-k)))*(t.scrollWidth-t.clientWidth)}
+if(bar){bar.addEventListener("pointerdown",function(e){pull=true
+cancelAnimationFrame(raf)
+bar.setPointerCapture(e.pointerId)
+to(e)})
+bar.addEventListener("pointermove",function(e){if(pull)to(e)})
+bar.addEventListener("pointerup",function(){pull=false})
+bar.addEventListener("pointercancel",function(){pull=false})}b.forEach(function(x){x.addEventListener("click",function(){var n=+x.getAttribute("data-slide"),w=step(),at=t.scrollLeft/w
+cancelAnimationFrame(raf)
+t.scrollTo({left:(n>0?Math.floor(at+.05)+1:Math.ceil(at-.05)-1)*w,behavior:calm?"auto":"smooth"})})})
+t.addEventListener("scroll",upd,{passive:true})
+addEventListener("resize",upd)
+upd()
+t.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse"||e.button)return
+cancelAnimationFrame(raf)
+x0=lx=e.clientX
+l0=t.scrollLeft
+lt=e.timeStamp
+v=0
+moved=false})
+addEventListener("pointermove",function(e){if(x0===null)return
+if(!e.buttons)return end()
+if(!moved&&Math.abs(e.clientX-x0)<5)return
+if(!moved){moved=true
+t.classList.add("is-drag")}t.scrollLeft=l0-(e.clientX-x0)
+var dt=e.timeStamp-lt
+if(dt>0){v=v*.6+(e.clientX-lx)/dt*.4
+lx=e.clientX
+lt=e.timeStamp}})
+function end(e){if(x0===null)return
+x0=null
+if(!moved)return
+t.classList.remove("is-drag")
+setTimeout(function(){moved=false},0)
+if(calm||e&&e.timeStamp-lt>80)return
+var pos=t.scrollLeft,last=performance.now()
+raf=requestAnimationFrame(function go(now){var dt=Math.min(32,now-last)
+last=now
+pos-=v*dt
+t.scrollLeft=pos
+v*=Math.pow(.995,dt)
+if(Math.abs(v)>.02)raf=requestAnimationFrame(go)})}addEventListener("pointerup",end)
+addEventListener("pointercancel",end)
+t.addEventListener("click",function(e){if(moved){e.preventDefault()
+e.stopPropagation()}},true)
+t.addEventListener("dragstart",function(e){e.preventDefault()})}function fold(d){var s=one("summary",d)
+if(d.gtAnim)d.gtAnim.cancel()
+if(calm||!d.animate){d.open=!d.open
+return}var close=d.open&&!d.classList.contains("is-closing"),w=d.closest("[data-program]"),h0=d.offsetHeight
+d.open=true
+d.classList.toggle("is-closing",close)
+if(w&&!close)w.gtDay(at0(d,"day"))
+var h1=close?s.offsetHeight+2:d.scrollHeight+2
+d.style.overflow="hidden"
+d.gtAnim=d.animate([{height:h0+"px"},{height:h1+"px"}],{duration:420,easing:"cubic-bezier(.22,.61,.36,1)"})
+if(!close)d.lastElementChild.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:420,easing:"ease-out"})
+d.gtAnim.onfinish=function(){d.gtAnim=null
+d.style.overflow=""
+if(close)d.open=false
+d.classList.remove("is-closing")}}var toastT=0
+function toast(m){var e=one("[data-gt-toast]")
+if(!e)return
+e.textContent=m
+e.classList.add("is-on")
+clearTimeout(toastT)
+toastT=setTimeout(function(){e.classList.remove("is-on")},3200)}function agreed(){try{return localStorage.getItem("gt-cookie")}catch(e){return null}}function cookie(v){try{localStorage.setItem("gt-cookie",v)}catch(e){}var b=one("[data-cookie-box]")
+if(b)b.hidden=true
+if(one("#pop-cookie:not([hidden])"))GT.close()
+if(v==="all")return metrika()
+if(!window.ym)return
+doc.cookie.split(";").forEach(function(c){var n=c.split("=")[0].trim()
+if(/^_ym/.test(n))["","; domain=."+location.hostname.replace(/^www\./,"")].forEach(function(d){doc.cookie=n+"=; Max-Age=0; path=/"+d})})
+location.reload()}function cookieBox(b){if(kit)return
+if(agreed())metrika()
+else setTimeout(function(){b.hidden=!!agreed()},2500)}function meter(){var b=one("[data-ym]")
+return b?+b.getAttribute("data-ym"):0}function metrika(){var id=meter()
+if(!id||window.ym||agreed()!=="all")return
+window.ym=function(){(window.ym.a=window.ym.a||[]).push(arguments)}
+window.ym.l=+new Date
+var s=doc.createElement("script")
+s.async=true
+s.src="https://mc.yandex.ru/metrika/tag.js"
+doc.head.appendChild(s)
+window.ym(id,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true})}function goal(n){if(window.ym&&meter())window.ym(meter(),"reachGoal",n)}var wall=[],shots=[],at=0,frame=function(im,t,d){return{k:im.getAttribute("src"),s:im.getAttribute("srcset")||"",t:t,d:d}}
+function view(k,way){at=(k+shots.length)%shots.length
+var s=shots[at],im=one("[data-view-img]")
+im.srcset=s.s
+im.sizes="(max-width:760px) 300px,100vw"
+im.src=s.k
+im.alt=s.t
+one("[data-view-text]").textContent=s.t
+one("[data-view-more]").textContent=s.d||""
+one("[data-view-n]").textContent=at+1+" / "+shots.length
+if(!calm&&im.animate)im.animate([{opacity:0,transform:way?"translateX("+40*way+"px)":"scale(.97)"},{opacity:1,transform:"none"}],{duration:420,easing:"cubic-bezier(.22,.61,.36,1)"})}function gallery(g){wall=all("[data-photo]",g).map(function(b,i){b.gtN=i
+return frame(one("img",b),b.getAttribute("data-text"))})
+var rows=all("[data-run]",g).map(function(r){return{e:r,x:0,v:0,w:0,s:+r.getAttribute("data-run")*.032}})
+var size=function(){rows.forEach(function(r){r.w=r.e.children[r.e.children.length/2].offsetLeft-r.e.children[0].offsetLeft})}
+size()
+addEventListener("resize",size)
+var hold=null,moved=false,over=false,on=false,x0=0,lx=0,lt=0,last=0
+var put=function(r){if(r.w){r.x=(r.x%r.w-r.w)%r.w}r.e.style.transform="translate3d("+r.x.toFixed(2)+"px,0,0)"}
+rows.forEach(put)
+function tick(now){if(!on)return
+var dt=Math.min(40,now-(last||now))
+last=now
+rows.forEach(function(r){if(hold===r)return
+if(Math.abs(r.v)>.01){r.x+=r.v*dt
+r.v*=Math.pow(.995,dt)}else r.v=0
+if(!over&&!hold&&!calm)r.x+=r.s*dt
+put(r)})
+requestAnimationFrame(tick)}if(window.IntersectionObserver)new IntersectionObserver(function(es){var v=es[0].isIntersecting
+if(v&&!on){on=true
+last=0
+size()
+requestAnimationFrame(tick)}else if(!v)on=false}).observe(g)
+else{on=true
+requestAnimationFrame(tick)}g.addEventListener("pointerenter",function(e){over=e.pointerType==="mouse"})
+g.addEventListener("pointerleave",function(){over=false})
+g.addEventListener("pointerdown",function(e){if(e.button)return
+var q=e.target.closest("[data-run]")
+hold=rows.filter(function(r){return r.e===q})[0]||null
+if(!hold)return
+moved=false
+x0=lx=e.clientX
+lt=e.timeStamp
+hold.v=0})
+addEventListener("pointermove",function(e){if(!hold)return
+if(!moved&&Math.abs(e.clientX-x0)<6)return
+if(!moved){moved=true
+g.classList.add("is-drag")
+lx=e.clientX
+return}var dx=e.clientX-lx,dt=e.timeStamp-lt
+hold.x+=dx
+put(hold)
+if(dt>0)hold.v=hold.v*.6+dx/dt*.4
+lx=e.clientX
+lt=e.timeStamp})
+var end=function(e){if(!hold)return
+if(!moved||e.timeStamp-lt>80)hold.v=0
+hold=null
+g.classList.remove("is-drag")
+setTimeout(function(){moved=false},0)}
+addEventListener("pointerup",end)
+addEventListener("pointercancel",end)
+g.addEventListener("dragstart",function(e){e.preventDefault()})
+g.addEventListener("click",function(e){var b=e.target.closest(".gt-gallery__item")
+if(!b||moved)return
+var l=b.parentNode.children,n=l.length/2,i=Array.prototype.indexOf.call(l,b)%n
+shots=wall
+GT.open("photo")
+view(l[i].gtN,0)})
+var st=one("[data-view-stage]"),sx=null
+if(!st)return
+st.addEventListener("pointerdown",function(e){sx=e.clientX})
+addEventListener("pointerup",function(e){if(sx===null)return
+var d=e.clientX-sx
+sx=null
+if(Math.abs(d)>40)view(at+(d<0?1:-1),d<0?1:-1)})
+doc.addEventListener("keydown",function(e){if(!one("#pop-photo:not([hidden])"))return
+if(e.key==="ArrowRight")view(at+1,1)
+if(e.key==="ArrowLeft")view(at-1,-1)})}var MSG={tg:"https://t.me/AyurvedaTour_bot",wa:"https://api.whatsapp.com/send?phone=79191006789",max:"https://max.ru/id7718536538_biz"}
+function quiz(q){var steps=all("[data-quiz-step]",q),n=steps.length-1,i=0,a={}
+var now=new Date,M=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],m0=now.getMonth()+(now.getDate()>20?1:0)
+all("[data-month]",q).forEach(function(b,k){var m=M[(m0+k)%12]
+b.setAttribute("data-v",m)
+one("b",b).textContent=m})
+function text(){return"Здравствуйте! Хочу подобрать тур: "+[a.type==="ind"?"индивидуально":"с группой",a.days,a.people,a.month].filter(Boolean).map(function(x){return x.replace(/ /g," ")}).join(", ").toLowerCase()+"."}function show(k){i=k
+steps.forEach(function(s,j){s.hidden=j!==k})
+all("[data-if]",q).forEach(function(g){g.hidden=g.getAttribute("data-if")!==(a.type||"group")})
+all("[data-quiz-photo]",q).forEach(function(p,j){p.classList.toggle("is-on",j===k)})
+q.classList.toggle("is-going",k>0)
+var bk=one("[data-quiz-back]",q)
+bk.tabIndex=k?0:-1
+bk.setAttribute("aria-hidden",String(!k))
+one("[data-quiz-n]",q).textContent=k<n?"Шаг "+(k+1)+" из "+n:"Почти готово"
+one(".gt-bar i",q).style.width=Math.min(100,(k+1)/n*100)+"%"
+if(k===n){tab(one('[role="tab"]',q))
+one("[data-quiz-text]",q).textContent=text().replace(/(\d)–(\d)/g,"$1⁠–⁠$2")
+one("[data-quiz-input]",q).value=text()
+one(".gt-msg--wa",q).href=MSG.wa+"&text="+encodeURIComponent(text())}}var body=one("[data-quiz-body]",q),busy=false
+function step(k){if(busy||k<0)return
+if(calm||kit)return show(k)
+busy=true
+var old=steps[i],h0=body.offsetHeight
+q.style.setProperty("--way",k>i?1:-1)
+old.classList.remove("is-in")
+old.classList.add("is-out")
+setTimeout(function(){old.classList.remove("is-out")
+show(k)
+var h1=body.offsetHeight,now=steps[k]
+now.classList.add("is-in")
+if(Math.abs(h1-h0)>2)body.animate([{height:h0+"px",flex:"none"},{height:h1+"px",flex:"none"}],{duration:520,easing:"cubic-bezier(.22,.61,.36,1)"})
+setTimeout(function(){busy=false},260)
+setTimeout(function(){now.classList.remove("is-in")},900)},260)}q.addEventListener("click",function(e){var b=e.target.closest(".gt-pick")
+if(e.target.closest("[data-quiz-back]"))return step(i-1)
+if(!b)return
+var s=b.closest("[data-quiz-step]")
+all(".gt-pick",s).forEach(function(x){x.setAttribute("aria-pressed",String(x===b))})
+a[s.getAttribute("data-quiz-step")]=b.getAttribute("data-v")
+setTimeout(function(){step(i+1)},calm?0:220)})
+q.gtShow=show
+q.gtAnswers=a}function cover(c){var s=all("[data-cover-slide]",c),t=all("[data-cover-go]",c),n=0,timer=0,seen=true,film=!calm&&!kit&&matchMedia("(min-width:761px)").matches
+function video(k){var x=s[k],v=one("video",x)
+if(v||!film||!x.getAttribute("data-video"))return v
+v=doc.createElement("video")
+v.muted=v.loop=v.playsInline=true
+v.setAttribute("muted","")
+v.setAttribute("playsinline","")
+v.preload="auto"
+v.addEventListener("playing",function(){x.classList.add("is-live")})
+v.src=x.getAttribute("data-video")
+x.appendChild(v)
+return v}function show(k){n=(k+s.length)%s.length
+clearTimeout(timer)
+s.forEach(function(x,j){x.classList.toggle("is-on",j===n)
+var v=j===n?video(j):one("video",x)
+if(!v)return
+if(j===n&&seen){var p=v.play()
+if(p&&p.catch)p.catch(function(){})}else v.pause()})
+t.forEach(function(b,j){b.setAttribute("aria-pressed",String(j===n))})
+if(calm||!seen)return
+timer=setTimeout(function(){show(n+1)},7e3)
+var i=one("img",s[(n+1)%s.length])
+if(i)i.loading="eager"
+if(film)setTimeout(function(){video((n+1)%s.length)},3e3)}t.forEach(function(b,k){b.addEventListener("click",function(){show(k)})})
+if(window.IntersectionObserver)new IntersectionObserver(function(e){var v=e[0].isIntersecting
+if(v===seen)return
+seen=v
+show(n)}).observe(c)
+if(kit)return
+if(doc.readyState==="complete")show(0)
+else addEventListener("load",function(){show(0)})}function tour(c){var pin=one("[data-tour-pin]",c),days=all("[data-tour-day]",c),go=all("[data-tour-go]",c),cur=0,raf=0,timer=0,seen=false
+var wide=matchMedia("(min-width:1025px) and (min-height:640px) and (min-aspect-ratio:1/1) and (prefers-reduced-motion:no-preference)")
+var ease=function(t){t=Math.max(0,Math.min(1,t))
+return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+function pick(d,k){var b=all("[data-tour-place]",d),s=all("[data-tour-shot]",d),im=b[k]&&one("img",b[k]),bl=one(".gt-tour__blur img",d)
+if(!b.length)return
+k=(k+b.length)%b.length
+d.gtN=k
+b.forEach(function(x,j){x.setAttribute("aria-pressed",String(j===k))})
+s.forEach(function(x,j){x.classList.toggle("is-on",j===k)})
+im=one("img",b[k])
+if(bl&&im)bl.src=im.getAttribute("src")
+all("img",s[(k+1)%s.length]).concat(all("img",s[k])).forEach(function(i){i.loading="eager"})}function run(){clearTimeout(timer)
+all(".is-run",c).forEach(function(b){b.classList.remove("is-run")})
+if(calm||!seen||!wide.matches)return
+var d=days[cur],b=all("[data-tour-place]",d)
+if(b.length<2||d.gtHeld)return
+var x=b[d.gtN||0]
+void x.offsetWidth
+x.classList.add("is-run")
+timer=setTimeout(function(){pick(d,(d.gtN||0)+1)
+run()},5e3)}function tick(){raf=0
+var r=c.getBoundingClientRect(),H=pin.offsetHeight,on=r.top<innerHeight*.9&&r.bottom>innerHeight*.4,was=cur,saw=seen
+var h=one("[data-header]")
+if(h)h.classList.toggle("has-bar",on)
+seen=r.top<innerHeight*.5&&r.bottom>innerHeight*.5
+if(!wide.matches){if(c.gtPinned){c.gtPinned=false
+days.forEach(function(d){d.style.transform=d.style.visibility=""
+one(".gt-tour__text",d).style.transform=""
+d.style.removeProperty("--zoom")})}return}c.gtPinned=true
+var s=Math.max(0,Math.min(days.length-1,-r.top/H))
+cur=0
+days.forEach(function(d,j){var m=ease((s-j-.28)/.72),p=j?ease((s-j+1-.28)/.72):1
+d.style.transform=m>0?"translate3d(0,"+(-m*100).toFixed(3)+"%,0)":""
+d.style.visibility=m>=1?"hidden":""
+d.style.setProperty("--zoom",(1.12-.12*p).toFixed(4))
+one(".gt-tour__text",d).style.transform=p<1?"translate3d(0,"+((1-p)*28).toFixed(2)+"px,0)":""
+if(p>=.5)cur=j})
+if(was!==cur||saw!==seen){go.forEach(function(b,j){if(j===cur)b.setAttribute("aria-current","true")
+else b.removeAttribute("aria-current")})
+if(was!==cur)days[was].gtHeld=false
+run()}}var ask=function(){if(!raf)raf=requestAnimationFrame(tick)}
+c.addEventListener("click",function(e){var b=e.target.closest("[data-tour-place]"),g=e.target.closest("[data-tour-go]")
+if(b){var d=b.closest("[data-tour-day]")
+d.gtHeld=true
+pick(d,all("[data-tour-place]",d).indexOf(b))
+run()}if(g){var y=c.getBoundingClientRect().top+scrollY+go.indexOf(g)*pin.offsetHeight+1
+if(window.lenis)window.lenis.scrollTo(y,{force:true})
+else scrollTo({top:y,behavior:calm?"auto":"smooth"})}})
+if(kit)return
+addEventListener("scroll",ask,{passive:true})
+addEventListener("resize",ask)
+tick()}function chatOpen(on){var c=one("[data-chat]")
+if(!c)return
+one(".gt-chat__list",c).hidden=!on
+one("[data-chat-btn]",c).setAttribute("aria-expanded",String(on))}function chat(c){var t=0
+c.addEventListener("pointerenter",function(e){if(e.pointerType!=="mouse")return
+clearTimeout(t)
+c.gtHover=true
+chatOpen(true)})
+c.addEventListener("pointerleave",function(e){if(e.pointerType!=="mouse")return
+c.gtHover=false
+t=setTimeout(function(){chatOpen(false)},250)})
+c.addEventListener("keydown",function(e){if(e.key==="Escape")chatOpen(false)})}doc.addEventListener("click",function(e){var t=e.target,el
+if(!t.closest)return
+if(el=t.closest('.gt a[href^="tel:"],.gt [data-msg]'))goal(el.hasAttribute("data-msg")?"msg_"+el.getAttribute("data-msg"):"tel")
+var chat=one("[data-chat]"),list=chat&&one(".gt-chat__list",chat),cb=chat&&one("[data-chat-btn]",chat)
+if(t.closest("[data-chat-btn]")){chatOpen(list.hidden||chat.gtHover)
+return}if(list&&!list.hidden&&!t.closest("[data-chat]"))chatOpen(false)
+if(t.closest("[data-menu]")){menu(one("[data-menu-panel]").hidden)
+return}if((el=t.closest("[data-card-open]"))&&!t.closest("button,a")){GT.open(el.getAttribute("data-card-open"))
+return}if(el=t.closest("[data-pop-open]")){e.preventDefault()
+var to=el.getAttribute("data-pop-open")
+if(to==="book")GT.book()
+else GT.open(to)
+return}var w=t.closest("[data-program]")
+if(w&&t.closest("[data-prog-book]")){GT.book(w.gtDate,at0(w,"program"))
+return}if(w&&t.closest("[data-prog-ask]")){GT.open("ask",at0(w,"p-name"))
+return}if(w&&(el=t.closest("[data-shot-open]"))){var fs=all("[data-shot]",w).slice(1)
+shots=fs.map(function(f){var c=one("figcaption",f)
+return frame(one("img",f),c.firstElementChild.textContent,c.lastElementChild.textContent)})
+GT.open("photo")
+view(fs.findIndex(function(f){return at0(f,"shot")===at0(el,"shot-open")&&at0(f,"day")===at0(el.closest("[data-day]"),"day")}),0)
+return}if(el=t.closest("[data-contact-as]")){var cf=el.closest("[data-contact]")
+contact(cf,el.getAttribute("data-contact-as"))
+one("input",cf).focus()
+return}if(el=t.closest("[data-book-tour]")){GT.book("",el.getAttribute("data-book-tour"))
+return}if(el=t.closest(".gt [data-book]")){GT.book(el.getAttribute("data-book"))
+return}if(t.closest(".gt-dialog [data-msg]")&&navigator.clipboard)navigator.clipboard.writeText(one("[data-quiz-text]").textContent.replace(/\u2060/g,"")).then(function(){toast("Текст скопирован, вставьте его в чат")},function(){})
+if(el=t.closest("[data-review]")){GT.open("reviews")
+var rv=doc.getElementById("review-"+el.getAttribute("data-review")),sh=rv.closest('[role="dialog"]')
+all(".is-here",sh).forEach(function(x){x.classList.remove("is-here")})
+sh.scrollTop=rv.offsetTop-96
+rv.classList.add("is-here")
+setTimeout(function(){rv.classList.remove("is-here")},1600)
+return}if(el=t.closest("[data-view]")){view(at+ +el.getAttribute("data-view"),+el.getAttribute("data-view"))
+return}if(el=t.closest("[data-cookie]")){cookie(el.getAttribute("data-cookie"))
+return}if(el=t.closest(".gt-qa summary")){e.preventDefault()
+fold(el.parentNode)
+return}if(t.closest("[data-pop-close]")||t.matches("[data-pop]")){GT.close()
+return}if((el=t.closest('[role="tab"]'))&&el.closest("[data-tabs]")){tab(el)
+return}if(el=t.closest("[data-go]")){GT.go(el.getAttribute("data-go"))
+return}if((el=t.closest('.gt a[href^="#"]'))&&el.getAttribute("href").length>1){e.preventDefault()
+if(!kit)GT.go(el.getAttribute("href"))}})
+var near=new Set,io=window.IntersectionObserver&&!kit&&new IntersectionObserver(function(es){es.forEach(function(e){near[e.isIntersecting?"add":"delete"](e.target)})
+var c=one("[data-chat]")
+if(c)c.classList.toggle("is-off",near.size>0)},{rootMargin:"-60% 0px -4% 0px"})
+function parts(g){var out=[]
+all(":scope>*",g).forEach(function(x){if(x.matches(".gt-pad,.gt-over,.gt-over__in,.gt-facts"))out=out.concat(parts(x))
+else out.push(x)})
+return out}var show=function(l){l.forEach(function(x,i){x.style.setProperty("--wait",Math.min(i,6)*.09+"s")
+x.classList.add("is-coming")
+x.classList.remove("is-below")
+setTimeout(function(){x.classList.remove("is-coming")
+x.style.removeProperty("--wait")},2200)})}
+var wait=[]
+var eye=!kit&&!calm&&window.IntersectionObserver&&new IntersectionObserver(function(es){var l=[],far=-1
+es.forEach(function(e){if(!e.isIntersecting)return
+eye.unobserve(e.target)
+far=Math.max(far,wait.indexOf(e.target))
+l=l.concat(e.target.gtGroup||[e.target])})
+wait=wait.filter(function(x,i){var g=x.gtGroup||[x]
+if(l.indexOf(g[0])>=0)return false
+if(i>far||!x.offsetParent||x.getBoundingClientRect().bottom>0)return true
+eye.unobserve(x)
+g.forEach(function(y){y.classList.remove("is-below")})
+return false})
+show(l)},{rootMargin:"0px 0px -12% 0px"})
+function appear(g){if(!eye)return
+var how=g.getAttribute("data-in"),k=(how==="deep"?parts(g):all(":scope>*",g)).filter(function(x){return x.getBoundingClientRect().top>innerHeight*.88||!x.offsetParent})
+if(!k.length)return
+k.forEach(function(x){x.classList.add("is-below")})
+if(how==="all"){g.gtGroup=k
+k=[g]}k.forEach(function(x){wait.push(x)
+eye.observe(x)})
+wait.sort(function(a,b){return a.compareDocumentPosition(b)&4?-1:1})}function read(b){var line=one("i",b),max=1,busy=0
+function draw(){busy=0
+line.style.transform="scaleX("+Math.max(0,Math.min(1,window.scrollY/max)).toFixed(4)+")"}function size(){max=Math.max(1,doc.documentElement.scrollHeight-window.innerHeight)
+draw()}window.addEventListener("scroll",function(){if(!busy)busy=requestAnimationFrame(draw)},{passive:true})
+window.addEventListener("resize",size)
+if(window.ResizeObserver)new ResizeObserver(size).observe(doc.body)
+size()}GT.use("[data-read]",read)
+GT.use("[data-next-date],[data-range],select[data-dates]",fillDate)
+GT.use("[data-cover]",cover)
+GT.use("[data-tour]",tour)
+GT.use("[data-chat]",chat)
+GT.use("[data-program]",program)
+GT.use("[data-dates-block]",dateBlock)
+GT.use("[data-slider]",slider)
+GT.use("[data-quiz]",quiz)
+GT.use("[data-gallery]",gallery)
+GT.use("[data-cookie-box]",cookieBox)
+GT.use("form.js-form-proccess",function(f){f.addEventListener("tildaform:aftererror",function(){lost(f)})})
+if(io)GT.use("[data-no-chat],#quiz,#request,#contacts",function(e){io.observe(e)})
+GT.use("[data-in]",appear)
+GT.use("[data-header]",head)
+GT.ready=true
+GT.start();(window.gtLate||[]).forEach(GT.start)
+if(doc.readyState!=="complete")addEventListener("load",function(){GT.start()})})()
 </script>
 <script>
-/* Тильда: общее для страницы. Масштаб щипком выключен, как в прототипе; блоки с окнами и шапкой стоят выше остальных */
-(function () {
-  var m = document.querySelector('meta[name="viewport"]'); if (m) m.content = 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
-  GT.use('[data-gt-z]', function (r) { var t = r.closest('.t-rec'); if (t) { t.style.position = 'relative'; t.style.zIndex = r.getAttribute('data-gt-z'); } });
-  /* пришли по ссылке с якорем: блоки приходят позже страницы, поэтому ждём, пока место блока перестанет меняться */
-  var h = location.hash, was = -1, same = 0, n = 0;
-  if (/^#[a-z][\w-]*$/.test(h)) (function look() {
-    var e = document.querySelector(h), y = e ? Math.round(e.getBoundingClientRect().top + scrollY) : -1; same = e && y === was ? same + 1 : 0; was = y;
-    if (same > 3) GT.go(h); else if (++n < 60) setTimeout(look, 120);
-  })();
-})();
+(function(){var m=document.querySelector('meta[name="viewport"]')
+if(m)m.content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+GT.use("[data-gt-z]",function(r){var t=r.closest(".t-rec")
+if(t){t.style.position="relative"
+t.style.zIndex=r.getAttribute("data-gt-z")}})
+var h=location.hash,was=-1,same=0,n=0
+if(/^#[a-z][\w-]*$/.test(h))(function look(){var e=document.querySelector(h),y=e?Math.round(e.getBoundingClientRect().top+scrollY):-1
+same=e&&y===was?same+1:0
+was=y
+if(same>3)GT.go(h)
+else if(++n<60)setTimeout(look,120)})()})()
 </script>
