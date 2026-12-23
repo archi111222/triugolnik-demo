@@ -2,7 +2,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=TikTok+Sans:wght@400;500;600&display=swap">
 <link rel="preload" as="image" type="image/webp" href="https://static.tildacdn.com/tila6137-3436-4965-b963-346233323739/84221.webp" media="(min-width:761px)">
 <link rel="preload" as="image" type="image/webp" href="https://static.tildacdn.com/tila6334-3230-4361-b137-613163646435/s_p19149640.webp" media="(max-width:760px)">
-<style>html{background:#0D0E13;touch-action:pan-x pan-y}body{margin:0;background:#0F1C17}body .t-records{opacity:1}</style>
+<style>html{background:#0D0E13;touch-action:pan-x pan-y}body{margin:0;background:#0F1C17}body .t-records{opacity:1}html.gt-wait::after,html.gt-open::after{content:"";position:fixed;inset:0;z-index:3000;background:#0D0E13}html.gt-open::after{pointer-events:none;animation:gt-veil .8s ease both}@keyframes gt-veil{to{opacity:0;visibility:hidden}}html.gt-wait .gt.gt-cover .gt-cover__in>*,html.gt-wait .gt.gt-cover .gt-cover__bar{animation-play-state:paused}</style>
+<script>
+(function(){var root=document.documentElement,t0=Date.now(),done=false
+root.classList.add("gt-wait")
+function open(){if(done)return
+done=true
+setTimeout(function(){root.classList.remove("gt-wait")
+root.classList.add("gt-open")
+setTimeout(function(){root.classList.remove("gt-open")},900)},Math.max(0,400-(Date.now()-t0)))}setTimeout(open,2500)
+document.addEventListener("DOMContentLoaded",function(){var img=document.querySelector("[data-cover-slide] img"),fonts=document.fonts
+if(!img||document.querySelector('#allrecords[data-tilda-mode="edit"]'))return open()
+var photo=img.complete&&img.naturalWidth?1:new Promise(function(ok){img.addEventListener("load",ok)
+img.addEventListener("error",ok)})
+var type=fonts&&fonts.load?Promise.all(["400","500","600"].map(function(w){return fonts.load(w+' 20px "TikTok Sans"',"Туры 7")})):1
+Promise.all([photo,type]).then(function(){return img.decode?img.decode().catch(function(){}):1}).then(open,open)})})()
+</script>
 <script>
 /* сенсорный экран: высоту окна меряем один раз */
 (function(){if(!matchMedia("(pointer:coarse)").matches)return
