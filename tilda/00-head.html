@@ -70,17 +70,17 @@ uses.push(u)
 if(GT.ready)wake(doc,u)}
 GT.start=function(scope){uses.forEach(function(u){wake(scope||doc,u)})}
 var MON=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"]
-var SEASON=[new Date(2026,8,26),new Date(2027,4,1)],DAYS=7
+var SEASON=[new Date(2026,8,26),new Date(2027,4,1)],DAYS=8
 var pad=function(n){return(n<10?"0":"")+n}
 var iso=function(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 var day=function(v){v=v.split("-")
 return new Date(+v[0],v[1]-1,+v[2])},WEEK={4:"четверг",6:"суббота"}
-GT.dates=function(count,dow,since){var d=new Date,out=[]
+GT.dates=function(count,dow,since,until){var d=new Date,out=[]
 d.setHours(0,0,0,0)
 d.setDate(d.getDate()+1)
 if(d<SEASON[0])d=new Date(SEASON[0])
 if(since&&d<day(since))d=day(since)
-for(;d<=SEASON[1]&&out.length<count;d.setDate(d.getDate()+1))if(d.getDay()===(dow||6))out.push(new Date(d))
+for(until=until?day(until):SEASON[1];d<=until&&out.length<count;d.setDate(d.getDate()+1))if(d.getDay()===(dow||6))out.push(new Date(d))
 return out}
 GT.range=function(d,days){var e=new Date(d)
 e.setDate(e.getDate()+(days||DAYS)-1)
@@ -100,7 +100,7 @@ if(!p)return
 if(p.hasAttribute("data-date-other"))GT.book(null)
 else set(p)})
 set(box.firstElementChild)}var prog=function(id){return doc.getElementById("pop-prog-"+id)},at0=function(p,k){return p.getAttribute("data-"+k)}
-function program(p){var ds=GT.dates(9,+at0(p,"p-dow"),at0(p,"p-since")),box=one("[data-prog-dates]",p),b=one("[data-prog-date]",p),l=one("[data-prog-date-t]",p)
+function program(p){var ds=GT.dates(9,+at0(p,"p-dow"),at0(p,"p-since"),at0(p,"p-until")),box=one("[data-prog-dates]",p),b=one("[data-prog-date]",p),l=one("[data-prog-date-t]",p)
 function set(x,mine){all(".gt-pick",box).forEach(function(y){y.setAttribute("aria-pressed",String(y===x))})
 p.gtDate=x.getAttribute("data-date")
 var d=day(p.gtDate)
@@ -134,7 +134,7 @@ put("route",at0(p,"p-route"))
 put("name",at0(p,"p-name"))
 one("[data-book-name]",w).hidden=!id||id==="classic"
 if(im.getAttribute("src")!==src){im.src=src
-im.alt=at0(p,"p-name")}options(s,GT.dates(9,+at0(p,"p-dow"),at0(p,"p-since")),+at0(p,"p-dow"))
+im.alt=at0(p,"p-name")}options(s,GT.dates(9,+at0(p,"p-dow"),at0(p,"p-since"),at0(p,"p-until")),+at0(p,"p-dow"))
 w.gtDays=+at0(p,"p-days")}var o=v===null?null:v?one('option[data-d="'+v+'"]',s):s.options[0]
 GT.open("book",p&&at0(p,"p-name"))
 goal("book")
