@@ -203,34 +203,43 @@ menu(false)
 var y=sel==="#top"?0:t.getBoundingClientRect().top+scrollY
 if(window.lenis){window.lenis.start()
 window.lenis.scrollTo(y,{force:true})}else scrollTo({top:y,behavior:calm?"auto":"smooth"})}
-var ABROAD=/^(99[234568]|37\d|38\d|97\d|3[0-69]|4[0134678]|49|9[0-58]|86|82|81|84|6[0-6]|1|2|5)/
-GT.mask=function(v){v=v.slice(Math.max(0,v.lastIndexOf("+")))
-var d=v.replace(/\D/g,""),plus=/^\s*\+/.test(v)
-if(!d)return plus?"+":""
-if(plus&&/^7[78][3489]\d{9}$/.test(d))d="7"+d.slice(2)
-if(plus&&/^8[39]/.test(d))d="7"+d.slice(1)
-if(plus&&d.charAt(0)==="7"&&(/^7([0125]\d{0,2}|37\d?|380)$/.test(d)||d.length>11&&ABROAD.test(d.slice(1))))d=d.slice(1)
-if(plus&&d.charAt(0)!=="7"){d=d.slice(0,15)
-var c=d.charAt(0)==="1"?1:/^(2|3[578]|42|50|59|6[789]|8[0578]|9[679])/.test(d)?3:2
-return"+"+[d.slice(0,c),d.slice(c,c+3),d.slice(c+3,c+6),d.slice(c+6)].filter(Boolean).join(" ")}if(plus||d.length>10&&/^[78]/.test(d)||d==="7"||d==="8")d=d.slice(1)
-d=d.slice(0,10)
-var r="+7"
-if(d.length)r+=" ("+d.slice(0,3)
-if(d.length>3)r+=") "+d.slice(3,6)
-if(d.length>6)r+="-"+d.slice(6,8)
-if(d.length>8)r+="-"+d.slice(8,10)
-return r}
-var nick=function(v){return"@"+v.replace(/^\s*(https?:\/\/)?(t\.me\/|telegram\.me\/)?/i,"").replace(/[^A-Za-z0-9_]/g,"").slice(0,32)}
-function typed(i){var end=i.selectionStart,left=i.value.slice(0,end).replace(/\D/g,"").length,last=end===i.value.length,v=GT.mask(i.value)
+var LAND="RU|Россия|7|(###) ###-##-##;KZ|Казахстан|7|(###) ###-##-##;BY|Беларусь|375|(##) ###-##-##;AM|Армения|374|(##) ###-###;AZ|Азербайджан|994|(##) ###-##-##;GE|Грузия|995|(###) ##-##-##;KG|Кыргызстан|996|(###) ###-###;MD|Молдова|373|(##) ###-###;TJ|Таджикистан|992|(##) ###-####;TM|Туркменистан|993|(##) ##-##-##;UZ|Узбекистан|998|(##) ###-##-##;UA|Украина|380|(##) ###-##-##;DE|Германия|49|### ########|10;IL|Израиль|972|##-###-####;IN|Индия|91|##### #####;ES|Испания|34|### ### ###;IT|Италия|39|### ### ####|9;CY|Кипр|357|## ######;LV|Латвия|371|## ### ###;LT|Литва|370|(###) ##-###;AE|ОАЭ|971|## ### ####;PL|Польша|48|### ### ###;RS|Сербия|381|## ### ####|8;US|США и Канада|1|(###) ###-####;TH|Таиланд|66|## ### ####;TR|Турция|90|(###) ###-##-##;FI|Финляндия|358|## ### ####|8;FR|Франция|33|# ## ## ## ##;CZ|Чехия|420|### ### ###;ME|Черногория|382|## ### ###;EE|Эстония|372|#### ####|7;GB|Великобритания|44|#### ######;XX|Другая страна||### ### ### ### ###|9".split(";").map(function(x){x=x.split("|")
+var n=x[3].split("#").length-1
+return{id:x[0],name:x[1],code:x[2],mask:x[3],max:n,min:+x[4]||n}}),RU=LAND[0],KZ=LAND[1],ALL=LAND[LAND.length-1]
+function land(i,c){var f=i.closest(".gt-tel"),s=f&&one("select",f)
+i.gtLand=c
+if(!s)return
+if(!s.options.length)LAND.forEach(function(x){s.add(new Option(x.name+(x.code?"  +"+x.code:""),x.id))})
+s.value=c.id
+s.previousElementSibling.previousElementSibling.textContent=c===ALL?"+":c.id}function parse(i,v){var c=i.gtLand||RU,k=v.lastIndexOf("+"),d=v.slice(Math.max(0,k)).replace(/\D/g,""),n=d
+if(k>=0){if(!d)return null
+if(c.code&&d.indexOf(c.code)===0)n=d.slice(c.code.length)
+else{var hit=LAND.filter(function(x){return x.code&&d.indexOf(x.code)===0}).sort(function(a,b){return b.code.length-a.code.length})[0]
+if(hit){c=hit
+n=d.slice(c.code.length)}else if(c!==ALL&&LAND.some(function(x){return x.code.indexOf(d)===0}))return null
+else c=ALL}}else if(/^[78]\d{10}$/.test(d)){c=RU
+n=d.slice(1)}else if(/^[3489]\d{9}$/.test(d))c=RU
+if(c.code==="7"){if(/^8(9|8|49)|^7(9|8|3|49)/.test(n)||/^[78]\d{10}$/.test(n))n=n.slice(1)
+if(n)c=/^[67]/.test(n)?KZ:RU}return{c:c,n:n}}function shape(c,n){var r="",k=0
+n=n.slice(0,c.max)
+for(var j=0;j<c.mask.length&&k<n.length;j++)r+=c.mask.charAt(j)==="#"?n.charAt(k++):c.mask.charAt(j)
+return"+"+c.code+(r?(c===ALL?"":" ")+r:"")}var nick=function(v){return"@"+v.replace(/^\s*(https?:\/\/)?(t\.me\/|telegram\.me\/)?/i,"").replace(/[^A-Za-z0-9_]/g,"").slice(0,32)}
+function typed(i,e){var p=parse(i,i.value),end=i.selectionStart,last=end===i.value.length,left=i.value.slice(0,end).replace(/\D/g,"").length,v
+if(!p)v="+"+i.value.slice(Math.max(0,i.value.lastIndexOf("+"))).replace(/\D/g,"")
+else if(p.n.length>p.c.max&&e&&e.inputType==="insertText"&&i.gtTel){v=i.gtTel
+if(!last)left--}else{v=shape(p.c,p.n)
+if(p.c!==i.gtLand)land(i,p.c)}i.gtTel=v
 if(v===i.value)return
 i.value=v
-if(last||i.setSelectionRange===undefined)return
+if(last)return
 for(var k=0,n=0;k<v.length&&n<left;k++)if(/\d/.test(v.charAt(k)))n++
 i.setSelectionRange(k,k)}function problem(i){if(i.type==="checkbox")return!i.checked
-var v=i.value.trim(),n=v.replace(/\D/g,"").length
+var v=i.value.trim(),p
 if(!v)return true
 if(i.name==="Ник в Telegram")return!/^@[A-Za-z][A-Za-z0-9_]{3,31}$/.test(v)
-return i.type==="tel"&&(/^\+7/.test(v)?n!==11:n<9)}function contact(f,as){var i=one("input",f),was=i.type==="tel"?"tel":"nick",tel=as==="tel"
+if(i.type!=="tel")return false
+p=parse(i,v)
+return!p||p.n.length<p.c.min}function contact(f,as){var i=one("input",f),was=i.type==="tel"?"tel":"nick",tel=as==="tel"
 if(as===was)return
 f["gt_"+was]=i.value
 i.type=tel?"tel":"text"
@@ -242,6 +251,7 @@ i.setAttribute("autocapitalize","off")
 i.spellcheck=false
 i.placeholder=tel?"":"@username"
 i.value=f["gt_"+as]||(tel?"+7":"")
+f.classList.toggle("is-nick",!tel)
 one("em",f).textContent=tel?"Введите номер полностью":"Латинские буквы, цифры и _, от 4 знаков"
 all("[data-contact-as]",f).forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-contact-as")===as))})
 f.classList.remove("is-error")
@@ -250,14 +260,23 @@ f.classList.toggle("is-error",b)
 i.setAttribute("aria-invalid",String(b))
 return b}doc.addEventListener("input",function(e){var i=e.target
 if(!i.closest||!i.closest("[data-form]"))return
-if(i.type==="tel"){if(e.inputType&&e.inputType.indexOf("delete")===0){if(!i.value.replace(/\D/g,""))i.value="+"}else{if(e.inputType==="insertText"&&/^[1-69]$/.test(i.value))i.value="+"+i.value
-typed(i)}}if(i.getAttribute("aria-invalid")==="true")mark(i)})
-doc.addEventListener("focusin",function(e){var i=e.target
-if(i.type==="tel"&&i.closest("[data-form]")&&i.value==="+7")setTimeout(function(){try{i.setSelectionRange(2,2)}catch(x){}},0)})
-function settle(i){var d=i.value.replace(/\D/g,"")
-if(!d)i.value="+7"
-else if(/^9\d{9}$/.test(d))i.value=GT.mask("+7"+d)
-else if(/^8[3489]\d{9}$/.test(d))i.value=GT.mask("+7"+d.slice(1))}doc.addEventListener("focusout",function(e){var i=e.target
+if(i.type==="tel")typed(i,e)
+if(i.getAttribute("aria-invalid")==="true")mark(i)})
+function settle(i){var p=parse(i,i.value)
+if(!p)i.value="+"+(i.gtLand||RU).code
+else typed(i)}doc.addEventListener("focusin",function(e){var i=e.target
+if(i.type==="tel"&&i.closest("[data-form]")&&i.value==="+"+(i.gtLand||RU).code)setTimeout(function(){var n=i.value.length
+i.setSelectionRange(n,n)},0)})
+GT.use(".gt-tel",function(f){land(one("input",f),RU)})
+doc.addEventListener("change",function(e){var s=e.target,f=s.closest&&s.closest(".gt-tel")
+if(!f||s.type!=="select-one")return
+var i=one("input",f),p=parse(i,i.value),c=LAND[s.selectedIndex],n=p&&c!==ALL&&c.code!=="7"&&p.n.length<=c.max?p.n:""
+land(i,c)
+i.value=i.gtTel=shape(c,n)
+i.focus()
+i.setSelectionRange(i.value.length,i.value.length)
+if(i.getAttribute("aria-invalid")==="true")mark(i)})
+doc.addEventListener("focusout",function(e){var i=e.target
 if(i.type==="tel"&&i.closest("[data-form]"))settle(i)})
 var SENT={quiz:["Заявка отправлена","Менеджер пришлёт программы с ценами на ваши даты."],request:["Заявка отправлена","Менеджер свяжется с вами, подберёт даты и пришлёт программу."],book:["Заявка на бронь отправлена","Менеджер свяжется с вами и подтвердит места на выбранную дату."],agency:["Заявка отправлена","Менеджер свяжется с вами и обсудит условия сотрудничества."],ask:["Вопрос отправлен","Ответим в мессенджере или перезвоним."],ind:["Запрос отправлен","Рассчитаем маршрут и пришлём варианты."]}
 doc.addEventListener("submit",function(e){var f=e.target.closest("[data-form]")
@@ -275,8 +294,10 @@ function sent(f){var name=f.getAttribute("data-form"),m=SENT[name]
 hold(f,false)
 f.reset()
 all("[data-contact]",f).forEach(function(c){contact(c,"tel")
-one("input",c).value=c.gt_tel="+7"
+c.gt_tel="+7"
 c.gt_nick=""})
+all(".gt-tel input",f).forEach(function(i){land(i,RU)
+i.value=i.gtTel="+7"})
 one("[data-sent-title]").textContent=m[0]
 one("[data-sent-text]").textContent=m[1]
 GT.open("sent")
@@ -423,7 +444,7 @@ var rows=all("[data-run]",g).map(function(r){return{e:r,x:0,v:0,w:0,s:+r.getAttr
 var size=function(){rows.forEach(function(r){r.w=r.e.children[r.e.children.length/2].offsetLeft-r.e.children[0].offsetLeft})}
 size()
 addEventListener("resize",size)
-var hold=null,moved=false,over=false,on=false,x0=0,lx=0,lt=0,last=0
+var hold=null,moved=false,over=null,on=false,x0=0,lx=0,lt=0,last=0
 var put=function(r){if(r.w){r.x=(r.x%r.w-r.w)%r.w}r.e.style.transform="translate3d("+r.x.toFixed(2)+"px,0,0)"}
 rows.forEach(put)
 function tick(now){if(!on)return
@@ -432,7 +453,7 @@ last=now
 rows.forEach(function(r){if(hold===r)return
 if(Math.abs(r.v)>.01){r.x+=r.v*dt
 r.v*=Math.pow(.995,dt)}else r.v=0
-if(!over&&!hold&&!calm)r.x+=r.s*dt
+if(over!==r.e&&!calm)r.x+=r.s*dt
 put(r)})
 requestAnimationFrame(tick)}if(window.IntersectionObserver)new IntersectionObserver(function(es){var v=es[0].isIntersecting
 if(v&&!on){on=true
@@ -440,8 +461,8 @@ last=0
 size()
 requestAnimationFrame(tick)}else if(!v)on=false}).observe(g)
 else{on=true
-requestAnimationFrame(tick)}g.addEventListener("pointerenter",function(e){over=e.pointerType==="mouse"})
-g.addEventListener("pointerleave",function(){over=false})
+requestAnimationFrame(tick)}g.addEventListener("pointerover",function(e){over=e.pointerType==="mouse"?e.target.closest("[data-run]"):null})
+g.addEventListener("pointerleave",function(){over=null})
 g.addEventListener("pointerdown",function(e){if(e.button)return
 var q=e.target.closest("[data-run]")
 hold=rows.filter(function(r){return r.e===q})[0]||null

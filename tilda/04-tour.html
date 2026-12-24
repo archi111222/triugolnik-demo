@@ -176,11 +176,10 @@
 .vb-gt-tour .gt-tour__num small{color:var(--gt-white-2)}
 .vb-gt-tour .gt-tour h3{font-size:calc((var(--gt-t-sub) + var(--gt-t-title))/2)}
 .vb-gt-tour .gt-tour__km{margin-top:calc(-1*clamp(4px,1vh,10px))}
-.vb-gt-tour .gt-tour__places{left:0;right:0;bottom:0;display:flex;gap:0;height:var(--bar);border-top:1px solid var(--gt-line-dark);background:rgba(10,14,12,.44)}
-.vb-gt-tour .gt-tour__places button{flex:1 1 auto;min-width:min-content;flex-direction:column;align-items:flex-start;gap:8px;min-height:0;padding:14px 12px;border:0;border-left:1px solid var(--gt-line-dark);background:none;color:var(--gt-white-2);font-weight:500}
-.vb-gt-tour .gt-tour__places button:first-child{padding-left:calc(var(--gt-edge) + var(--gt-in));border-left:0}
+.vb-gt-tour .gt-tour__places{left:0;right:0;bottom:0;grid-auto-flow:column;grid-auto-columns:minmax(min-content,1fr);grid-template-columns:none;gap:0;height:var(--bar);--in:10px;padding-left:calc(var(--gt-edge) + var(--gt-in) - var(--in));border-top:1px solid var(--gt-line-dark);background:rgba(10,14,12,.44)}
+.vb-gt-tour .gt-tour__places button{flex-direction:column;align-items:flex-start;gap:8px;min-height:0;padding:14px var(--in);border:0;border-left:1px solid var(--gt-line-dark);background:none;color:var(--gt-white-2);font-weight:500}
 .vb-gt-tour .gt-tour__places img{width:36px;height:36px}
-.vb-gt-tour .gt-tour__places button[aria-pressed="true"]{background:rgba(255,255,255,.08)}
+.vb-gt-tour .gt-tour__places button[aria-pressed="true"]{border-color:var(--gt-line-dark);background:rgba(255,255,255,.08)}
 .vb-gt-tour .gt-tour__places i{position:absolute;display:block;left:0;right:0;top:-1px;height:2px;background:var(--gt-accent);transform:scaleX(0);transform-origin:0 50%}
 .vb-gt-tour .gt-tour__places .is-run i{animation:gt-run 5s linear both}
 .vb-gt-tour .gt-tour__name{left:calc(var(--gt-edge) + var(--gt-in));bottom:28px}
@@ -193,8 +192,11 @@
 .vb-gt-tour .gt-tour__places button:hover,.vb-gt-tour .gt-tour__nav button:not([aria-current="true"]):hover{color:var(--gt-white)}
 .vb-gt-tour .gt-tour__nav button:not([aria-current="true"]):hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.6)}
 }
-@media (max-width:1240px) and (min-width:1025px){
+@media (max-width:1380px) and (min-width:1025px){
+.vb-gt-tour .gt-tour__places{--in:7px}
 .vb-gt-tour .gt-tour__places span{font-size:13px}
+}
+@media (max-width:1240px) and (min-width:1025px){
 .vb-gt-tour .gt-tour__bar{gap:28px}
 .vb-gt-tour .gt-tour__bar .gt-btn{min-width:0}
 }

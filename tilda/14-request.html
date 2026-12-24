@@ -12,7 +12,7 @@
 <!--получатели заявок-->
 <input type="hidden" name="Заявка" value="Заявка с сайта"><h3 class="gt-sub">Проверим места и&nbsp;проконсультируем</h3><p class="gt-text">Перезвоним, назовём точную цену и&nbsp;ответим на&nbsp;вопросы о&nbsp;визе и&nbsp;перелёте.</p>
 <label class="gt-field"><span>Имя</span><input class="gt-input js-tilda-rule" type="text" name="Имя" autocomplete="given-name" required data-tilda-req="1"><em>Введите имя</em></label>
-<label class="gt-field"><span>Телефон</span><input class="gt-input js-tilda-rule" type="tel" name="Телефон" inputmode="tel" autocomplete="tel" value="+7" required data-tilda-req="1"><em>Введите номер полностью</em></label>
+<div class="gt-field"><span>Телефон</span><div class="gt-tel"><div class="gt-tel__c"><b>RU</b><svg class="gt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg><select aria-label="Страна"></select></div><input class="gt-input js-tilda-rule" type="tel" name="Телефон" aria-label="Телефон" inputmode="tel" autocomplete="tel" value="+7" required data-tilda-req="1"></div><em>Введите номер полностью</em></div>
 <label class="gt-field"><span>Дата заезда</span><select class="gt-input" name="Дата заезда" data-dates><option>26&nbsp;декабря 2026, суббота</option></select></label>
 <label class="gt-check"><input type="checkbox" name="Согласие" value="да" class="js-tilda-rule" required data-tilda-req="1"><span>Согласен на <a class="gt-link" href="#" data-pop-open="doc">обработку персональных данных</a>. Подробнее в&nbsp;<a class="gt-link" href="#" data-pop-open="policy">политике конфиденциальности</a></span></label>
 <button class="gt-btn gt-btn--wide t-submit" type="submit"><span>Отправить заявку</span><i><svg class="gt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></i></button></form>
@@ -32,6 +32,7 @@
 .vb-gt-request .gt--dark{background:var(--gt-night);color:var(--gt-white);--c-text:var(--gt-white);--c-text-2:var(--gt-white-2);--c-line:var(--gt-glass-line);--c-card:var(--gt-glass);--c-border:var(--gt-glass-line);--c-icon:rgba(255,255,255,.08)}
 .vb-gt-request .gt,.vb-gt-request .gt *,.vb-gt-request .gt *::before,.vb-gt-request .gt *::after{box-sizing:border-box}
 .vb-gt-request .gt :where(h1,h2,h3,h4,p,ul,ol,li,figure,b,small,span,em){margin:0;padding:0;font:inherit;letter-spacing:inherit;color:inherit;text-transform:none}
+.vb-gt-request .gt :where(b){font-weight:600}
 .vb-gt-request .gt :where(a){color:inherit;text-decoration:none}
 .vb-gt-request .gt :where(img,video){display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:0}
 .vb-gt-request .gt :where(button,input,select,textarea){margin:0;font:inherit;letter-spacing:inherit;color:inherit;border-radius:0}
@@ -86,6 +87,17 @@
 .vb-gt-request .gt-input{width:100%;height:var(--gt-h);padding:0 16px;border:1px solid var(--gt-line);background:var(--gt-sand);color:var(--gt-ink);font-size:var(--gt-t-body);-webkit-appearance:none;appearance:none;transition:border-color var(--gt-fast)}
 .vb-gt-request .gt-input::placeholder{color:var(--gt-ink-2);opacity:1}
 .vb-gt-request .gt-input:focus{border-color:var(--gt-ink)}
+.vb-gt-request .gt-tel{display:grid;grid-template-columns:auto minmax(0,1fr)}
+.vb-gt-request .gt-tel__c{position:relative;display:flex;align-items:center;gap:6px;padding:0 10px 0 14px;border:1px solid var(--gt-line);border-right:0;background:var(--gt-sand);color:var(--gt-ink);transition:background var(--gt-fast)}
+.vb-gt-request .gt-tel__c b{min-width:1.5em;font-weight:600}
+.vb-gt-request .gt-tel__c .gt-ic{width:14px;height:14px}
+.vb-gt-request .gt-tel__c select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+@media (hover:hover){
+.vb-gt-request .gt-tel__c:hover{background:var(--gt-line)}
+}
+.vb-gt-request .is-nick .gt-tel{display:block}
+.vb-gt-request .is-nick .gt-tel__c{display:none}
+.vb-gt-request .is-error .gt-tel__c{border-color:var(--gt-error)}
 .vb-gt-request select.gt-input{padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23121A16' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:12px}
 .vb-gt-request .gt-field em{display:none;font-size:var(--gt-t-note);line-height:1.4;color:var(--gt-error)}
 .vb-gt-request .is-error .gt-input{border-color:var(--gt-error)}
