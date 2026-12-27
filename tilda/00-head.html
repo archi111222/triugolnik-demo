@@ -291,17 +291,19 @@ if(bad.length){bad[0].focus()
 return}if(f.classList.contains("js-form-proccess"))send(f)
 else sent(f)},true)
 function sent(f){var name=f.getAttribute("data-form"),m=SENT[name]
-hold(f,false)
+goal("form_"+name)
+if(f.classList.contains("js-form-proccess")){window.addEventListener("pagehide",function(){clean(f)},{once:true})
+location.href="/spasibo?form="+name
+return}clean(f)
+one("[data-sent-title]").textContent=m[0]
+one("[data-sent-text]").textContent=m[1]
+GT.open("sent")}function clean(f){hold(f,false)
 f.reset()
 all("[data-contact]",f).forEach(function(c){contact(c,"tel")
 c.gt_tel="+7"
 c.gt_nick=""})
 all(".gt-tel input",f).forEach(function(i){land(i,RU)
-i.value=i.gtTel="+7"})
-one("[data-sent-title]").textContent=m[0]
-one("[data-sent-text]").textContent=m[1]
-GT.open("sent")
-goal("form_"+name)}doc.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".t-submit"),f=b&&b.closest("[data-form]")
+i.value=i.gtTel="+7"})}doc.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".t-submit"),f=b&&b.closest("[data-form]")
 if(!f)return
 e.preventDefault()
 e.stopImmediatePropagation()
@@ -410,25 +412,21 @@ if(!e)return
 e.textContent=m
 e.classList.add("is-on")
 clearTimeout(toastT)
-toastT=setTimeout(function(){e.classList.remove("is-on")},3200)}function agreed(){try{return localStorage.getItem("gt-cookie")}catch(e){return null}}function cookie(v){try{localStorage.setItem("gt-cookie",v)}catch(e){}var b=one("[data-cookie-box]")
+toastT=setTimeout(function(){e.classList.remove("is-on")},3200)}function agreed(){try{return localStorage.getItem("gt-cookie")}catch(e){return null}}function cookie(v){var was=agreed()
+try{localStorage.setItem("gt-cookie",v)}catch(e){}var b=one("[data-cookie-box]")
 if(b)b.hidden=true
 if(one("#pop-cookie:not([hidden])"))GT.close()
 if(v==="all")return metrika()
-if(!window.ym)return
+if(was!=="all")return
 doc.cookie.split(";").forEach(function(c){var n=c.split("=")[0].trim()
 if(/^_ym/.test(n))["","; domain=."+location.hostname.replace(/^www\./,"")].forEach(function(d){doc.cookie=n+"=; Max-Age=0; path=/"+d})})
 location.reload()}function cookieBox(b){if(kit)return
 if(agreed())metrika()
-else setTimeout(function(){b.hidden=!!agreed()},2500)}function meter(){var b=one("[data-ym]")
-return b?+b.getAttribute("data-ym"):0}function metrika(){var id=meter()
-if(!id||window.ym||agreed()!=="all")return
-window.ym=function(){(window.ym.a=window.ym.a||[]).push(arguments)}
-window.ym.l=+new Date
-var s=doc.createElement("script")
-s.async=true
-s.src="https://mc.yandex.ru/metrika/tag.js"
-doc.head.appendChild(s)
-window.ym(id,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true})}function goal(n){if(window.ym&&meter())window.ym(meter(),"reachGoal",n)}var wall=[],shots=[],at=0,frame=function(im,t,d){return{k:im.getAttribute("src"),s:im.getAttribute("srcset")||"",t:t,d:d}}
+else setTimeout(function(){b.hidden=!!agreed()},2500)}function meter(){return+window.mainMetrikaId||0}function metrika(){var id=meter(),off="disableYaCounter"+id
+if(!id||!window[off]||agreed()!=="all")return
+window[off]=false
+if(window.ym)window.ym(id,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true})}function goal(n){var id=meter()
+if(id&&window.ym&&!window["disableYaCounter"+id])window.ym(id,"reachGoal",n)}var wall=[],shots=[],at=0,frame=function(im,t,d){return{k:im.getAttribute("src"),s:im.getAttribute("srcset")||"",t:t,d:d}}
 function view(k,way){at=(k+shots.length)%shots.length
 var s=shots[at],im=one("[data-view-img]")
 im.srcset=s.s
