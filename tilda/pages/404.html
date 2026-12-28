@@ -2,8 +2,8 @@
 .pg *{box-sizing:border-box;margin:0;padding:0;font:inherit;color:inherit}
 .pg a:focus-visible{outline:2px solid #EE6A3C;outline-offset:3px}
 .pg__top{display:flex;align-items:center;justify-content:space-between;gap:24px;height:76px;padding:0 clamp(16px,3.4vw,64px);border-bottom:1px solid rgba(255,255,255,.18)}
-.pg__top a{text-decoration:none;font-weight:600}.pg__top a:first-child{font-size:18px;line-height:1.2}.pg__top a+a{white-space:nowrap}
-@media (max-width:640px){.pg__top a:first-child{font-size:16px}}
+.pg__top a{text-decoration:none;font-weight:600}.pg__top a:first-child{display:flex;align-items:center;gap:12px;font-size:17px;line-height:1.15}.pg__k{display:block;flex:none;width:44px;height:40px}.pg__top a+a{white-space:nowrap}
+@media (max-width:640px){.pg__top a:first-child{gap:8px;max-width:9.5em;font-size:15px}.pg__k{width:33px;height:30px}}
 .pg{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;background:#0F1C17;color:#fff}
 .pg>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
 .pg::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(15,28,23,.94),rgba(15,28,23,.5) 60%,rgba(15,28,23,.72))}
@@ -16,5 +16,5 @@
 @media (hover:hover){.pg nav a:hover{border-color:#fff;background:#fff;color:#121A16}}
 @media (max-width:640px){.pg__top{height:60px}.pg nav a{flex:1 1 100%;justify-content:center}}
 </style>
-<div class="pg"><img src="https://static.tildacdn.com/tila3636-6539-4636-a139-613133303236/p16386149.webp" alt=""><header class="pg__top"><a href="/">Золотой треугольник</a><a href="tel:+78001000512">8 (800) 100-05-12</a></header>
+<div class="pg"><img src="https://static.tildacdn.com/tila3636-6539-4636-a139-613133303236/p16386149.webp" alt=""><header class="pg__top"><a href="/"><svg class="pg__k" viewBox="0 0 60 55" aria-hidden="true"><defs><linearGradient id="gt-gold" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#EE6A3C"/><stop offset="1" stop-color="#F2C46B"/></linearGradient></defs><path d="M36.5 8 53 41 7 47z" pathLength="1" fill="none" stroke="url(#gt-gold)" stroke-width="4.5" stroke-linejoin="round"/><g fill="#fff"><circle cx="36.5" cy="8" r="6"/><circle cx="53" cy="41" r="6"/><circle cx="7" cy="47" r="6"/></g></svg><span>Золотой треугольник</span></a><a href="tel:+78001000512">8 (800) 100-05-12</a></header>
 <main class="pg__in"><h1>Такой страницы нет</h1><p>Возможно, в адресе опечатка или страницу убрали. Маршрут, даты и цены туров — на главной.</p><nav><a href="/">На главную</a><a href="/#programs">Выбрать программу</a></nav></main></div>

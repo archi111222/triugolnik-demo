@@ -130,6 +130,7 @@ if(!w)return
 if(p){var im=one("[data-book-img]",w),src=at0(p,"p-img")
 put("len",at0(p,"p-len"))
 put("price",at0(p,"p-price"))
+one("[data-book-sum]",w).value=at0(p,"p-price")+" за человека"
 put("route",at0(p,"p-route"))
 put("name",at0(p,"p-name"))
 one("[data-book-name]",w).hidden=!id||id==="classic"
@@ -281,12 +282,8 @@ one("[data-sent-text]").textContent=m[1]
 GT.open("sent")}function clean(f){hold(f,false)
 f.reset()
 all(".gt-tel input",f).forEach(function(i){land(i,RU)
-i.value=i.gtTel="+7"})
-way(f)}function way(f){var w=one("[data-way]:checked",f),k=w?w.getAttribute("data-way"):"tel",b=one('[type="submit"] span',f)
-if(!b.gtText)b.gtText=b.textContent
-b.textContent=k==="tel"?b.gtText:"Отправить и открыть "+w.value
-return k}doc.addEventListener("change",function(e){if(e.target.matches&&e.target.matches("[data-way]"))way(e.target.form)})
-doc.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".t-submit"),f=b&&b.closest("[data-form]")
+i.value=i.gtTel="+7"})}function way(f){var w=one("[data-way]:checked",f)
+return w?w.getAttribute("data-way"):"tel"}doc.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".t-submit"),f=b&&b.closest("[data-form]")
 if(!f)return
 e.preventDefault()
 e.stopImmediatePropagation()
