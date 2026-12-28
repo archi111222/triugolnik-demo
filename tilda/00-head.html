@@ -281,9 +281,15 @@ one("[data-sent-title]").textContent=m[0]
 one("[data-sent-text]").textContent=m[1]
 GT.open("sent")}function clean(f){hold(f,false)
 f.reset()
+nick(f)
 all(".gt-tel input",f).forEach(function(i){land(i,RU)
 i.value=i.gtTel="+7"})}function way(f){var w=one("[data-way]:checked",f)
-return w?w.getAttribute("data-way"):"tel"}doc.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".t-submit"),f=b&&b.closest("[data-form]")
+return w?w.getAttribute("data-way"):"tel"}function nick(f){var i=one(".gt-nick input",f)
+if(i)i.disabled=way(f)!=="tg"}doc.addEventListener("change",function(e){var i=e.target,f=i.closest&&i.closest("[data-form]")
+if(!f)return
+if(i.matches("[data-way]"))nick(f)
+if(i.matches(".gt-nick input")&&i.value.trim())i.value="@"+i.value.trim().replace(/^(https?:\/\/)?(www\.)?(t|telegram)\.me\//i,"").replace(/^@+/,"")})
+doc.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".t-submit"),f=b&&b.closest("[data-form]")
 if(!f)return
 e.preventDefault()
 e.stopImmediatePropagation()
