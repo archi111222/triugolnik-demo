@@ -223,8 +223,7 @@ if(c.code==="7"){if(/^8(9|8|49)|^7(9|8|3|49)/.test(n)||/^[78]\d{10}$/.test(n))n=
 if(n)c=/^[67]/.test(n)?KZ:RU}return{c:c,n:n}}function shape(c,n){var r="",k=0
 n=n.slice(0,c.max)
 for(var j=0;j<c.mask.length&&k<n.length;j++)r+=c.mask.charAt(j)==="#"?n.charAt(k++):c.mask.charAt(j)
-return"+"+c.code+(r?(c===ALL?"":" ")+r:"")}var nick=function(v){return"@"+v.replace(/^\s*(https?:\/\/)?(t\.me\/|telegram\.me\/)?/i,"").replace(/[^A-Za-z0-9_]/g,"").slice(0,32)}
-function typed(i,e){var p=parse(i,i.value),end=i.selectionStart,last=end===i.value.length,left=i.value.slice(0,end).replace(/\D/g,"").length,v
+return"+"+c.code+(r?(c===ALL?"":" ")+r:"")}function typed(i,e){var p=parse(i,i.value),end=i.selectionStart,last=end===i.value.length,left=i.value.slice(0,end).replace(/\D/g,"").length,v
 if(!p)v="+"+i.value.slice(Math.max(0,i.value.lastIndexOf("+"))).replace(/\D/g,"")
 else if(p.n.length>p.c.max&&e&&e.inputType==="insertText"&&i.gtTel){v=i.gtTel
 if(!last)left--}else{v=shape(p.c,p.n)
@@ -236,26 +235,9 @@ for(var k=0,n=0;k<v.length&&n<left;k++)if(/\d/.test(v.charAt(k)))n++
 i.setSelectionRange(k,k)}function problem(i){if(i.type==="checkbox")return!i.checked
 var v=i.value.trim(),p
 if(!v)return true
-if(i.name==="Ник в Telegram")return!/^@[A-Za-z][A-Za-z0-9_]{3,31}$/.test(v)
 if(i.type!=="tel")return false
 p=parse(i,v)
-return!p||p.n.length<p.c.min}function contact(f,as){var i=one("input",f),was=i.type==="tel"?"tel":"nick",tel=as==="tel"
-if(as===was)return
-f["gt_"+was]=i.value
-i.type=tel?"tel":"text"
-i.name=tel?"Телефон":"Ник в Telegram"
-i.setAttribute("aria-label",i.name)
-i.setAttribute("inputmode",as==="tel"?"tel":"text")
-i.setAttribute("autocomplete",tel?"tel":"off")
-i.setAttribute("autocapitalize","off")
-i.spellcheck=false
-i.placeholder=tel?"":"@username"
-i.value=f["gt_"+as]||(tel?"+7":"")
-f.classList.toggle("is-nick",!tel)
-one("em",f).textContent=tel?"Введите номер полностью":"Латинские буквы, цифры и _, от 4 знаков"
-all("[data-contact-as]",f).forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-contact-as")===as))})
-f.classList.remove("is-error")
-i.removeAttribute("aria-invalid")}function mark(i){var b=problem(i),f=i.closest(".gt-field,.gt-check")
+return!p||p.n.length<p.c.min}function mark(i){var b=problem(i),f=i.closest(".gt-field,.gt-check")
 f.classList.toggle("is-error",b)
 i.setAttribute("aria-invalid",String(b))
 return b}doc.addEventListener("input",function(e){var i=e.target
@@ -278,14 +260,12 @@ i.setSelectionRange(i.value.length,i.value.length)
 if(i.getAttribute("aria-invalid")==="true")mark(i)})
 doc.addEventListener("focusout",function(e){var i=e.target
 if(i.type==="tel"&&i.closest("[data-form]"))settle(i)})
-var SENT={quiz:["Заявка отправлена","Менеджер пришлёт программы с ценами на ваши даты."],request:["Заявка отправлена","Менеджер свяжется с вами, подберёт даты и пришлёт программу."],book:["Заявка на бронь отправлена","Менеджер свяжется с вами и подтвердит места на выбранную дату."],agency:["Заявка отправлена","Менеджер свяжется с вами и обсудит условия сотрудничества."],ask:["Вопрос отправлен","Ответим в мессенджере или перезвоним."],ind:["Запрос отправлен","Рассчитаем маршрут и пришлём варианты."]}
+var SENT={quiz:["Заявка отправлена","Менеджер пришлёт программы с ценами на ваши даты."],request:["Заявка отправлена","Менеджер свяжется с вами, подберёт даты и пришлёт программу."],book:["Заявка на бронь отправлена","Менеджер свяжется с вами и подтвердит места на выбранную дату."],agency:["Заявка отправлена","Менеджер свяжется с вами и обсудит условия сотрудничества."],ask:["Вопрос отправлен","Менеджер ответит там, где вам удобно."],ind:["Запрос отправлен","Рассчитаем маршрут и пришлём варианты."]}
 doc.addEventListener("submit",function(e){var f=e.target.closest("[data-form]")
 if(!f)return
 e.preventDefault()
 e.stopImmediatePropagation()
 all('input[type="tel"]',f).forEach(settle)
-all('input[name="Ник в Telegram"]',f).forEach(function(i){var n=nick(i.value)
-if(n.length>4)i.value=n})
 var bad=all("[required]",f).filter(mark)
 if(bad.length){bad[0].focus()
 return}if(f.classList.contains("js-form-proccess"))send(f)
@@ -293,17 +273,20 @@ else sent(f)},true)
 function sent(f){var name=f.getAttribute("data-form"),m=SENT[name]
 goal("form_"+name)
 if(f.classList.contains("js-form-proccess")){window.addEventListener("pagehide",function(){clean(f)},{once:true})
-location.href="/spasibo?form="+name
+var by=way(f)
+location.href="/spasibo?form="+name+(by==="tel"?"":"&by="+by)
 return}clean(f)
 one("[data-sent-title]").textContent=m[0]
 one("[data-sent-text]").textContent=m[1]
 GT.open("sent")}function clean(f){hold(f,false)
 f.reset()
-all("[data-contact]",f).forEach(function(c){contact(c,"tel")
-c.gt_tel="+7"
-c.gt_nick=""})
 all(".gt-tel input",f).forEach(function(i){land(i,RU)
-i.value=i.gtTel="+7"})}doc.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".t-submit"),f=b&&b.closest("[data-form]")
+i.value=i.gtTel="+7"})
+way(f)}function way(f){var w=one("[data-way]:checked",f),k=w?w.getAttribute("data-way"):"tel",b=one('[type="submit"] span',f)
+if(!b.gtText)b.gtText=b.textContent
+b.textContent=k==="tel"?b.gtText:"Отправить и открыть "+w.value
+return k}doc.addEventListener("change",function(e){if(e.target.matches&&e.target.matches("[data-way]"))way(e.target.form)})
+doc.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".t-submit"),f=b&&b.closest("[data-form]")
 if(!f)return
 e.preventDefault()
 e.stopImmediatePropagation()
@@ -425,7 +408,7 @@ if(agreed())metrika()
 else setTimeout(function(){b.hidden=!!agreed()},2500)}function meter(){return+window.mainMetrikaId||0}function metrika(){var id=meter(),off="disableYaCounter"+id
 if(!id||!window[off]||agreed()!=="all")return
 window[off]=false
-if(window.ym)window.ym(id,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true})}function goal(n){var id=meter()
+if(window.ym)window.ym(id,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true})}function goal(n){var id=meter()
 if(id&&window.ym&&!window["disableYaCounter"+id])window.ym(id,"reachGoal",n)}var wall=[],shots=[],at=0,frame=function(im,t,d){return{k:im.getAttribute("src"),s:im.getAttribute("srcset")||"",t:t,d:d}}
 function view(k,way){at=(k+shots.length)%shots.length
 var s=shots[at],im=one("[data-view-img]")
@@ -503,13 +486,12 @@ sx=null
 if(Math.abs(d)>40)view(at+(d<0?1:-1),d<0?1:-1)})
 doc.addEventListener("keydown",function(e){if(!one("#pop-photo:not([hidden])"))return
 if(e.key==="ArrowRight")view(at+1,1)
-if(e.key==="ArrowLeft")view(at-1,-1)})}var MSG={tg:"https://t.me/AyurvedaTour_bot",wa:"https://api.whatsapp.com/send?phone=79191006789",max:"https://max.ru/id7718536538_biz"}
-function quiz(q){var steps=all("[data-quiz-step]",q),n=steps.length-1,i=0,a={}
+if(e.key==="ArrowLeft")view(at-1,-1)})}function quiz(q){var steps=all("[data-quiz-step]",q),n=steps.length-1,i=0,a={}
 var now=new Date,M=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],m0=now.getMonth()+(now.getDate()>20?1:0)
 all("[data-month]",q).forEach(function(b,k){var m=M[(m0+k)%12]
 b.setAttribute("data-v",m)
 one("b",b).textContent=m})
-function text(){return"Здравствуйте! Хочу подобрать тур: "+[a.type==="ind"?"индивидуально":"с группой",a.days,a.people,a.month].filter(Boolean).map(function(x){return x.replace(/ /g," ")}).join(", ").toLowerCase()+"."}function show(k){i=k
+function text(){return[a.type==="ind"?"индивидуально":"с группой",a.days,a.people,a.month].filter(Boolean).map(function(x){return x.replace(/ /g," ")}).join(", ").toLowerCase()}function show(k){i=k
 steps.forEach(function(s,j){s.hidden=j!==k})
 all("[data-if]",q).forEach(function(g){g.hidden=g.getAttribute("data-if")!==(a.type||"group")})
 all("[data-quiz-photo]",q).forEach(function(p,j){p.classList.toggle("is-on",j===k)})
@@ -519,10 +501,8 @@ bk.tabIndex=k?0:-1
 bk.setAttribute("aria-hidden",String(!k))
 one("[data-quiz-n]",q).textContent=k<n?"Шаг "+(k+1)+" из "+n:"Почти готово"
 one(".gt-bar i",q).style.width=Math.min(100,(k+1)/n*100)+"%"
-if(k===n){tab(one('[role="tab"]',q))
-one("[data-quiz-text]",q).textContent=text().replace(/(\d)–(\d)/g,"$1⁠–⁠$2")
-one("[data-quiz-input]",q).value=text()
-one(".gt-msg--wa",q).href=MSG.wa+"&text="+encodeURIComponent(text())}}var body=one("[data-quiz-body]",q),busy=false
+if(k===n){one("[data-quiz-input]",q).value=text()
+goal("quiz_contacts")}}var body=one("[data-quiz-body]",q),busy=false
 function step(k){if(busy||k<0)return
 if(calm||kit)return show(k)
 busy=true
@@ -540,7 +520,8 @@ setTimeout(function(){now.classList.remove("is-in")},900)},260)}q.addEventListen
 if(e.target.closest("[data-quiz-back]"))return step(i-1)
 if(!b)return
 var s=b.closest("[data-quiz-step]")
-all(".gt-pick",s).forEach(function(x){x.setAttribute("aria-pressed",String(x===b))})
+if(!q.gtGone){q.gtGone=true
+goal("quiz_start")}all(".gt-pick",s).forEach(function(x){x.setAttribute("aria-pressed",String(x===b))})
 a[s.getAttribute("data-quiz-step")]=b.getAttribute("data-v")
 setTimeout(function(){step(i+1)},calm?0:220)})
 q.gtShow=show
@@ -657,13 +638,9 @@ shots=fs.map(function(f){var c=one("figcaption",f)
 return frame(one("img",f),c.firstElementChild.textContent,c.lastElementChild.textContent)})
 GT.open("photo")
 view(fs.findIndex(function(f){return at0(f,"shot")===at0(el,"shot-open")&&at0(f,"day")===at0(el.closest("[data-day]"),"day")}),0)
-return}if(el=t.closest("[data-contact-as]")){var cf=el.closest("[data-contact]")
-contact(cf,el.getAttribute("data-contact-as"))
-one("input",cf).focus()
 return}if(el=t.closest("[data-book-tour]")){GT.book("",el.getAttribute("data-book-tour"))
 return}if(el=t.closest(".gt [data-book]")){GT.book(el.getAttribute("data-book"))
-return}if(t.closest(".gt-dialog [data-msg]")&&navigator.clipboard)navigator.clipboard.writeText(one("[data-quiz-text]").textContent.replace(/\u2060/g,"")).then(function(){toast("Текст скопирован, вставьте его в чат")},function(){})
-if(el=t.closest("[data-review]")){GT.open("reviews")
+return}if(el=t.closest("[data-review]")){GT.open("reviews")
 var rv=doc.getElementById("review-"+el.getAttribute("data-review")),sh=rv.closest('[role="dialog"]')
 all(".is-here",sh).forEach(function(x){x.classList.remove("is-here")})
 sh.scrollTop=rv.offsetTop-96

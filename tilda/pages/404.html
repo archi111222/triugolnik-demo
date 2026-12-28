@@ -2,7 +2,8 @@
 .pg *{box-sizing:border-box;margin:0;padding:0;font:inherit;color:inherit}
 .pg a:focus-visible{outline:2px solid #EE6A3C;outline-offset:3px}
 .pg__top{display:flex;align-items:center;justify-content:space-between;gap:24px;height:76px;padding:0 clamp(16px,3.4vw,64px);border-bottom:1px solid rgba(255,255,255,.18)}
-.pg__top a{text-decoration:none;font-weight:600}.pg__top a:first-child{font-size:18px}
+.pg__top a{text-decoration:none;font-weight:600}.pg__top a:first-child{font-size:18px;line-height:1.2}.pg__top a+a{white-space:nowrap}
+@media (max-width:640px){.pg__top a:first-child{font-size:16px}}
 .pg{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;background:#0F1C17;color:#fff}
 .pg>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
 .pg::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(15,28,23,.94),rgba(15,28,23,.5) 60%,rgba(15,28,23,.72))}
@@ -15,5 +16,5 @@
 @media (hover:hover){.pg nav a:hover{border-color:#fff;background:#fff;color:#121A16}}
 @media (max-width:640px){.pg__top{height:60px}.pg nav a{flex:1 1 100%;justify-content:center}}
 </style>
-<div class="pg"><img src="https://static.tildacdn.com/tila3636-6539-4636-a139-613133303236/p16386149.webp" alt=""><header class="pg__top"><a href="/">Аюрведа-Тур</a><a href="tel:+78001000512">8 (800) 100-05-12</a></header>
+<div class="pg"><img src="https://static.tildacdn.com/tila3636-6539-4636-a139-613133303236/p16386149.webp" alt=""><header class="pg__top"><a href="/">Золотой треугольник</a><a href="tel:+78001000512">8 (800) 100-05-12</a></header>
 <main class="pg__in"><h1>Такой страницы нет</h1><p>Возможно, в адресе опечатка или страницу убрали. Маршрут, даты и цены туров — на главной.</p><nav><a href="/">На главную</a><a href="/#programs">Выбрать программу</a></nav></main></div>
