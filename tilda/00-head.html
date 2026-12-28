@@ -295,7 +295,8 @@ if(on)f.gtWait=setTimeout(function(){hold(f,false)},3e4)}function send(f){if(f.g
 hold(f,true)
 var b=one('[type="submit"]',f),n=0;(function go(){if(window.t_forms__initBtnClick)window.t_forms__initBtnClick({target:b,srcElement:b,preventDefault:function(){}})
 else if(++n<50)setTimeout(go,100)
-else lost(f)})()}function lost(f){hold(f,false)
+else lost(f)})()}window.addEventListener("message",function(e){if(/\/\/forms\d?\.tilda/.test(e.origin))all("[data-form].is-busy").forEach(function(f){hold(f,false)})})
+function lost(f){hold(f,false)
 toast("Не получилось отправить. Позвоните или напишите нам в мессенджер")}window.gtSent=function(f){sent(f.jquery?f[0]:f)}
 function tab(b){var sc=b.closest("[data-scroll]"),hd=sc&&b.closest("[data-tabs]").querySelector("[data-prog-head]")
 if(hd){var y=hd.getBoundingClientRect().bottom-sc.getBoundingClientRect().top+sc.scrollTop
