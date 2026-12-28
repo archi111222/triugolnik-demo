@@ -690,7 +690,19 @@ line.style.transform="scaleX("+Math.max(0,Math.min(1,window.scrollY/max)).toFixe
 draw()}window.addEventListener("scroll",function(){if(!busy)busy=requestAnimationFrame(draw)},{passive:true})
 window.addEventListener("resize",size)
 if(window.ResizeObserver)new ResizeObserver(size).observe(doc.body)
-size()}GT.use("[data-read]",read)
+size()}(function(){var v=window.visualViewport,wait=0,typed=false
+if(!v||!/iPhone|iPad|iPod/.test(navigator.userAgent))return
+function check(e){typed=typed||e.type==="focusout"
+clearTimeout(wait)
+wait=setTimeout(function(){var a=doc.activeElement
+if(v.scale>1.01||a&&a.matches('textarea,select,input:not([type="checkbox"]):not([type="radio"])'))return
+if(!typed&&v.offsetTop<1&&innerHeight-v.height<60)return
+typed=false
+var y=scrollY
+scrollTo({top:y>1?y-1:y+1,behavior:"instant"})
+requestAnimationFrame(function(){scrollTo({top:y,behavior:"instant"})})},350)}["focusout","touchend","visibilitychange"].forEach(function(n){doc.addEventListener(n,check,{passive:true})})
+addEventListener("pageshow",check)})()
+GT.use("[data-read]",read)
 GT.use("[data-next-date],[data-range],select[data-dates]",fillDate)
 GT.use("[data-cover]",cover)
 GT.use("[data-tour]",tour)
