@@ -1,23 +1,9 @@
 <!-- Золотой треугольник: шрифт, плавная прокрутка и поведение деталей. Блоки страницы без этого кода не оживут -->
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=TikTok+Sans:wght@400;500;600&display=swap">
-<link rel="preload" as="image" type="image/webp" href="https://static.tildacdn.com/tila6137-3436-4965-b963-346233323739/84221.webp" media="(min-width:761px)">
-<link rel="preload" as="image" type="image/webp" href="https://static.tildacdn.com/tila6334-3230-4361-b137-613163646435/s_p19149640.webp" media="(max-width:760px)">
-<style>html{background:#0D0E13;touch-action:pan-x pan-y}body{margin:0;background:#0F1C17}body .t-records{opacity:1}html.gt-wait::after,html.gt-open::after{content:"";position:fixed;inset:0;z-index:3000;background:#0D0E13}html.gt-open::after{pointer-events:none;animation:gt-veil .8s ease both}@keyframes gt-veil{to{opacity:0;visibility:hidden}}html.gt-wait .gt.gt-cover .gt-cover__in>*,html.gt-wait .gt.gt-cover .gt-cover__bar{animation-play-state:paused}</style>
-<script>
-(function(){var root=document.documentElement,t0=Date.now(),done=false
-root.classList.add("gt-wait")
-function open(){if(done)return
-done=true
-setTimeout(function(){root.classList.remove("gt-wait")
-root.classList.add("gt-open")
-setTimeout(function(){root.classList.remove("gt-open")},900)},Math.max(0,400-(Date.now()-t0)))}setTimeout(open,2500)
-document.addEventListener("DOMContentLoaded",function(){var img=document.querySelector("[data-cover-slide] img"),fonts=document.fonts
-if(!img||document.querySelector('#allrecords[data-tilda-mode="edit"]'))return open()
-var photo=img.complete&&img.naturalWidth?1:new Promise(function(ok){img.addEventListener("load",ok)
-img.addEventListener("error",ok)})
-var type=fonts&&fonts.load?Promise.all(["400","500","600"].map(function(w){return fonts.load(w+' 20px "TikTok Sans"',"Туры 7")})):1
-Promise.all([photo,type]).then(function(){return img.decode?img.decode().catch(function(){}):1}).then(open,open)})})()
-</script>
+<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/tiktoksans/v8/70luu7g-Lm8OXGnh_Ow1sUfFMmlnhbRF425wxXH-UGeud7XItbaHtxhggMrrmAvSNAHtMV6x5NBJB5OR2g.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/tiktoksans/v8/70luu7g-Lm8OXGnh_Ow1sUfFMmlnhbRF425wxXH-UGeud7XItbaHtxhggMrrmAvSNAHtMV6x5NBNB5M.woff2" crossorigin>
+<style>@font-face{font-family:"TikTok Sans";font-weight:400 600;font-display:swap;src:url(https://fonts.gstatic.com/s/tiktoksans/v8/70luu7g-Lm8OXGnh_Ow1sUfFMmlnhbRF425wxXH-UGeud7XItbaHtxhggMrrmAvSNAHtMV6x5NBJB5OR2g.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:"TikTok Sans";font-weight:400 600;font-display:swap;src:url(https://fonts.gstatic.com/s/tiktoksans/v8/70luu7g-Lm8OXGnh_Ow1sUfFMmlnhbRF425wxXH-UGeud7XItbaHtxhggMrrmAvSNAHtMV6x5NBNB5M.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"TikTok Sans";font-weight:400 600;font-display:swap;src:url(https://fonts.gstatic.com/s/tiktoksans/v8/70luu7g-Lm8OXGnh_Ow1sUfFMmlnhbRF425wxXH-UGeud7XItbaHtxhggMrrmAvSNAHtMV6x5NBDB5OR2g.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113}@font-face{font-family:"GT Arial";src:local("Arial");size-adjust:105%}@font-face{font-family:"GT Roboto";src:local("Roboto");size-adjust:103.6%}html body .gt{--gt-font:"TikTok Sans","GT Arial","GT Roboto",Arial,sans-serif}</style>
+<link rel="preload" as="image" type="image/webp" href="https://static.tildacdn.com/tila6137-3436-4965-b963-346233323739/84221.webp" media="(min-width:761px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="https://static.tildacdn.com/tila3539-3863-4337-a539-356233366364/m_p19149640.webp" media="(max-width:640px) and (orientation:portrait)" fetchpriority="high">
+<style>html{background:#0D0E13;touch-action:pan-x pan-y}body{margin:0;background:#0F1C17}body .t-records{opacity:1}</style>
 <script>
 /* сенсорный экран: высоту окна меряем один раз */
 (function(){if(!matchMedia("(pointer:coarse)").matches)return
@@ -540,8 +526,13 @@ v.preload="auto"
 v.addEventListener("playing",function(){x.classList.add("is-live")})
 v.src=x.getAttribute("data-video")
 x.appendChild(v)
-return v}function show(k){n=(k+s.length)%s.length
+return v}function wake(x){all("[data-srcset]",x).forEach(function(e){e.srcset=e.getAttribute("data-srcset")
+e.removeAttribute("data-srcset")})
+var i=one("img[data-src]",x)
+if(i){i.src=i.getAttribute("data-src")
+i.removeAttribute("data-src")}}function show(k){n=(k+s.length)%s.length
 clearTimeout(timer)
+wake(s[n])
 s.forEach(function(x,j){x.classList.toggle("is-on",j===n)
 var v=j===n?video(j):one("video",x)
 if(!v)return
@@ -550,9 +541,9 @@ if(p&&p.catch)p.catch(function(){})}else v.pause()})
 t.forEach(function(b,j){b.setAttribute("aria-pressed",String(j===n))})
 if(calm||!seen)return
 timer=setTimeout(function(){show(n+1)},7e3)
-var i=one("img",s[(n+1)%s.length])
-if(i)i.loading="eager"
-if(film)setTimeout(function(){video((n+1)%s.length)},3e3)}t.forEach(function(b,k){b.addEventListener("click",function(){show(k)})})
+setTimeout(function(){var k=(n+1)%s.length
+wake(s[k])
+if(film)video(k)},3e3)}t.forEach(function(b,k){b.addEventListener("click",function(){show(k)})})
 if(window.IntersectionObserver)new IntersectionObserver(function(e){var v=e[0].isIntersecting
 if(v===seen)return
 seen=v
@@ -733,6 +724,8 @@ if(m)m.content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable
 GT.use("[data-gt-z]",function(r){var t=r.closest(".t-rec")
 if(t){t.style.position="relative"
 t.style.zIndex=r.getAttribute("data-gt-z")}})
+document.addEventListener("DOMContentLoaded",function(){var a=document.getElementById("allrecords")
+if(a)a.setAttribute("role","main")})
 var h=location.hash,was=-1,same=0,n=0
 if(/^#[a-z][\w-]*$/.test(h))(function look(){var e=document.querySelector(h),y=e?Math.round(e.getBoundingClientRect().top+scrollY):-1
 same=e&&y===was?same+1:0

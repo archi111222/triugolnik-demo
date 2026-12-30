@@ -384,7 +384,7 @@ a.globalAlpha=1}function P(t){if(t.gtRoute)return
 t.gtRoute=true
 var r=t.closest(".t-rec")||t
 var k=function(e){return u("[data-rt-"+e+"]",t)},P=function(e){return s("[data-rt-"+e+"]",t)}
-var q=k("stage"),j=k("map"),O=k("line"),V=O.getContext("2d"),Y=k("shade"),N=k("intro"),X=k("hint"),G=k("tip"),I=k("skip"),J=k("bar"),_=k("dawn"),z=k("bus")
+var q=k("stage"),j=k("map"),O=k("line"),Y=O.getContext("2d"),V=k("shade"),N=k("intro"),X=k("hint"),G=k("tip"),I=k("skip"),J=k("bar"),_=k("dawn"),z=k("bus")
 var Z=0,K=0,Q=0,U=false,$=false,tt=1,et=[],nt=0,it=[],rt={},at=null,ot=0,ft=null
 var lt=P("at").map(function(t){var e=function(e){return(t.getAttribute("data-rt-"+e)||"0 0").split(" ").map(Number)},n=e("at"),i=e("shift")
 return{e:t,x:n[0],y:n[1],dx:i[0],dy:i[1],on:e("on"),km:t.classList.contains("is-km"),quiet:/is-(region|river)/.test(t.className),key:t.getAttribute("data-rt-key")}})
@@ -514,7 +514,7 @@ function Rt(t){if(!at)return
 var e=at,n=e.c,i=n.s,r=n.f[0]-n.c[0]*i,a=n.f[1]-n.c[1]*i,o=U||c?0:t/1700*8%800,f=[i.toFixed(3),r.toFixed(1),a.toFixed(1),e.lit.toFixed(1),e.full?1:0,e.ring&&!e.full?e.ring[2].toFixed(1):0,o.toFixed(1),Dt?t:0].join()
 if(f===Bt)return
 Bt=f
-var l=V
+var l=Y
 l.setTransform(1,0,0,1,0,0)
 l.clearRect(0,0,O.width,O.height)
 if(e.full)return
@@ -598,7 +598,7 @@ h(w,.55+.45*Math.min(1,k/.25),k<.9?Math.min(1,k/.08):1-(k-.9)/.1)
 if(r>5900)Dt=null}function Ot(t){St=0
 if(!de||U||c||o.hidden)return
 Rt(t)
-St=requestAnimationFrame(Ot)}function Vt(){if(!St&&de&&!U&&!c)St=requestAnimationFrame(Ot)}function Yt(t){t.classList.add("is-ready")
+St=requestAnimationFrame(Ot)}function Yt(){if(!St&&de&&!U&&!c)St=requestAnimationFrame(Ot)}function Vt(t){t.classList.add("is-ready")
 u("img",t).loading="eager"}function Nt(t){var e=s("[data-rt-shot]",t.e),n=s("[data-rt-place]",t.e),i=0,r=0,f=false
 t.on=false
 t.tab=n
@@ -615,7 +615,7 @@ t.appendChild(e)
 return e}function h(o){i=(o+e.length)%e.length
 clearTimeout(r)
 var s=t.on&&!f&&!t.held&&!c
-Yt(e[i])
+Vt(e[i])
 var d=i,v=u("img",e[i]),p=function(){if(d!==i)return
 e.forEach(function(e,n){var r=n===i,a=r&&t.on?l(e):u("video",e)
 e.classList.toggle("is-on",r)
@@ -630,11 +630,11 @@ if(e===i&&s){void t.offsetWidth
 t.classList.add("is-run")}})
 t.e.classList.toggle("is-held",!!t.held)
 if(!s)return
-Yt(e[(i+1)%e.length])
+Vt(e[(i+1)%e.length])
 r=setTimeout(function(){h(i+1)},a)}t.play=function(n){if(n===t.on)return
 t.on=n
 if(n){h(i)
-setTimeout(function(){if(t.on)e.forEach(Yt)},300)}else{clearTimeout(r)
+setTimeout(function(){if(t.on)e.forEach(Vt)},300)}else{clearTimeout(r)
 e.forEach(function(t){var e=u("video",t)
 if(e)e.pause()})}}
 t.reset=function(){t.play(false)
@@ -642,7 +642,7 @@ t.held=f=false
 if(i)h(0)}
 t.load=function(){if(t.loaded)return
 t.loaded=true
-Yt(e[0])
+Vt(e[0])
 l(e[0])}
 t.pick=function(e){var r=n.indexOf(e)
 if(r<0||t.held&&r===i)return
@@ -673,8 +673,8 @@ function Jt(t,e,n,r){var a=null,o=null
 if(e&&C(t))dt.forEach(function(e){if(e.l<=w[t]||e.l>=T[t])return
 if(Math.abs(n-e.l)<(e.on&&U?5:1.2))a=e
 else if(e.l>n&&(!o||e.l<o.l))o=e})
-dt.forEach(function(e){if(!e.ready&&e.l<T[Math.min(i,t+2)]){e.ready=true
-Yt(e.e)}var n=e===a,o=lt.filter(function(t){return t.key===e.n})[0]
+dt.forEach(function(e){if(pe&&!e.ready&&e.l<T[Math.min(i,t+2)]){e.ready=true
+Vt(e.e)}var n=e===a,o=lt.filter(function(t){return t.key===e.n})[0]
 if(o&&e.on!==n)o.e.classList.toggle("is-on",n)
 if(n){var f=Gt(e,r,t)
 e.e.style.left="0"
@@ -715,13 +715,13 @@ _t(N,b)
 ut.forEach(function(t){var e=y(t.k)
 _t(t.e,e[0],e[1])})
 X.style.opacity=o===0&&a.hold?1:0
-Y.style.opacity=Math.max(b,U?0:M).toFixed(3)
-Y.classList.toggle("is-low",o>=i-1)
+V.style.opacity=Math.max(b,U?0:M).toFixed(3)
+V.classList.toggle("is-low",o>=i-1)
 Jt(o,a.hold,h,s)
 var k=null,w=false
 vt.forEach(function(t){var e=t.k===o?a.hold?1:1-p(f/.5):t.k===o+1&&!a.hold?p((f-.5)/.5):0
 t.v=e
-if(Math.abs(t.k-o)<=1)t.load()
+if(pe&&Math.abs(t.k-o)<=1)t.load()
 if(e<.002){if(t.vis){t.vis=false
 t.e.style.visibility="hidden"
 t.reset()}return}var n=(t.p[0]-s.c[0])*u+s.f[0],i=(t.p[1]-s.c[1])*u+s.f[1],r=Math.hypot(Math.max(n,Z-n),Math.max(i,K-i))*e
@@ -740,7 +740,7 @@ if(A&&o===0&&!Pt){Pt=true
 Dt={t:g()}}if(o===i&&!qt){qt=true
 Dt={t:g(),out:true}}}else Dt=null
 if(U||c)Rt(0)
-else Vt()
+else Yt()
 J.style.transform="scaleX("+(n/nt).toFixed(4)+")"
 _t(I,o<6||o===6&&a.hold?1:o===6?1-p(f/.4):0)
 _.style.transform="scaleY("+d(e.top/(innerHeight*.45),0,1).toFixed(4)+")"}var Zt=null,Kt=0,Qt=0,Ut=[],$t=-1,te=-1e9,ee=false
@@ -802,21 +802,25 @@ var n=et[ft.n],r=vt.filter(function(t){return t.k===n.k&&n.hold})[0]
 if(ft.n<2||n.k>=i||r&&U)return
 G.style.bottom=r?K-r.fade[1].offsetTop+24+"px":""
 G.classList.add("is-on")
-ce++},2500)}var de=false,ve=0
-function pe(){ve=0
+ce++},2500)}var de=false,ve=0,pe=false
+function me(){setTimeout(function(){pe=true
+ye()},3e3)}if(o.readyState==="complete")me()
+else addEventListener("load",me)
+function ge(){ve=0
 if(innerWidth!==ot)return
-zt()}function me(){var e=t.getBoundingClientRect(),n=e.bottom>-K*.5&&e.top<innerHeight*1.5
+zt()}function ye(){if(scrollY>0)pe=true
+var e=t.getBoundingClientRect(),n=e.bottom>-K*.5&&e.top<innerHeight*1.5
 f.classList.toggle("gt-in-route",e.top<innerHeight*.4&&e.bottom>innerHeight*(U?.9:1.4))
 if(n||de){de=n
-if(!ve)ve=requestAnimationFrame(pe)}if(n)he()}var ge=0
-addEventListener("scroll",me,{passive:true})
-addEventListener("resize",function(){clearTimeout(ge)
-ge=setTimeout(yt,60)})
-o.addEventListener("visibilitychange",Vt)
+if(!ve)ve=requestAnimationFrame(ge)}if(n)he()}var xe=0
+addEventListener("scroll",ye,{passive:true})
+addEventListener("resize",function(){clearTimeout(xe)
+xe=setTimeout(yt,60)})
+o.addEventListener("visibilitychange",Yt)
 if(o.fonts&&o.fonts.ready)o.fonts.ready.then(yt)
 addEventListener("load",yt)
 yt()
-me()
+ye()
 t.gtView=function(){return{seg:et,x:Zt,state:ft,view:at}}}if(window.GT)window.GT.use("[data-route]",P)})()
 </script>
 <script>
